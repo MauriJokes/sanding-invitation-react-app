@@ -386,7 +386,7 @@ export const strings: Record<Lang, Strings> = {
     musicPause: "Pause music",
     musicUnavailable: "Music unavailable",
     detailsGreeting: "Assalamualaikum WBT & Salam Sejahtera",
-    detailsIntro: "By the grace and blessings of Allah S.W.T, we",
+    detailsIntro: "By the grace and blessings of Allah S.W.T, we:",
     detailsInvite:
       "With utmost respect and honor, we humbly beseech the presence of Pengiran / cordially invite Pehin / Dato / Datin / Awang / Dayang / Mr. / Mrs. / Ms. to grace the Wedding Ceremony of our beloved son/daughter / brother/sister:",
     detailsAnd: "and",
