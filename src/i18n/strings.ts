@@ -179,11 +179,11 @@ export const strings: Record<Lang, Strings> = {
       "Jika anda perlu membuat perubahan, sila hubungi Izyan atau Adam.",
     successTitle: "Terima kasih",
     successAttending:
-      "Di atas keberangkatan Pengiran / kehadiran Pehin / Dato / Datin / Awang / Dayang ke Majlis tersebut, terlebih dahulu abis peramba / kaola / kami sekeluarga menjunjung kasih dan mengucapkan setinggi-tinggi penghargaan dan ribuan terima kasih.",
+      "Di atas keberangkatan Pengiran / kehadiran Pehin / Dato / Datin / Awang / Dayang / Tuan / Puan / Encik / Cik / ke Majlis tersebut, terlebih dahulu abis peramba / kaola / kami sekeluarga menjunjung kasih dan mengucapkan setinggi-tinggi penghargaan dan ribuan terima kasih.",
     successDeclined:
       "Terima kasih kerana memaklumkan kami. RSVP anda untuk Majlis Perkahwinan Izyan dan Adam telah diterima.",
     successFinal:
-      "RSVP anda untuk Majlis Perkahwinan Izyan dan Adam telah diterima. RSVP ini muktamad, jika anda perlu membuat pembetulan, sila hubungi Izyan atau Adam.",
+      "RSVP anda untuk Majlis Perkahwinan Izyan dan Adam telah diterima. Jika anda perlu membuat pembetulan, sila hubungi Izyan atau Adam.",
     summaryFamily: "Nama Anda / Pasangan",
     summaryPhone: "Nombor telefon",
     summaryAttendance: "Kehadiran",
@@ -261,7 +261,7 @@ export const strings: Record<Lang, Strings> = {
     countdownAfter: "Terima kasih kerana meraikan hari bahagia kami.",
     heroScroll: "Lihat butiran",
     locationHeading: "Lokasi",
-    prayerHeading: "Doa untuk Pengantin",
+    prayerHeading: "Doa Pengantin",
     prayerOpening: "Bismillahirrahmanirrahim",
     prayerBlessing:
       '"Ya Allah, Ya Rahim, dari setinggi dan seluas kasih sayang-Mu kepada pengantin suami isteri, berkatilah Majlis yang diadakan dengan keberkatan dari permulaan hingga pengakhirannya.',
@@ -322,11 +322,11 @@ export const strings: Record<Lang, Strings> = {
     closedBody: "If you need to make a change, please contact Izyan or Adam.",
     successTitle: "Thank you",
     successAttending:
-      "Your RSVP for Izyan and Adam's Wedding Ceremony has been received.",
+      "For the gracious presence of Pengiran / attendance of Pehin / Dato / Datin / Awang / Dayang / Mr. / Mrs. / Ms. / at the aforementioned ceremony, we and our family would like to express our deepest gratitude and highest appreciation in advance.",
     successDeclined:
       "Thank you for letting us know. Your RSVP for Izyan and Adam's Wedding Ceremony has been received.",
     successFinal:
-      "This RSVP is final. If you need to make a correction, please contact Izyan or Adam.",
+      "Your RSVP for Izyan and Adam’s Wedding Ceremony has been received. If you need to make any adjustments, please contact Izyan or Adam.",
     summaryFamily: "Your name / partner's name",
     summaryPhone: "Phone number",
     summaryAttendance: "Attendance",
@@ -388,7 +388,7 @@ export const strings: Record<Lang, Strings> = {
     detailsGreeting: "Assalamualaikum WBT & Salam Sejahtera",
     detailsIntro: "By the grace and blessings of Allah S.W.T, we",
     detailsInvite:
-      "With utmost respect and honor, we humbly beseech the presence of Pengiran / cordially invite Pehin / Dato / Datin / Awang / Dayang / Mr. / Mrs. / Ms. to grace the Wedding Ceremony of our beloved son/daughter / brother/sister",
+      "With utmost respect and honor, we humbly beseech the presence of Pengiran / cordially invite Pehin / Dato / Datin / Awang / Dayang / Mr. / Mrs. / Ms. to grace the Wedding Ceremony of our beloved son/daughter / brother/sister:",
     detailsAnd: "and",
     factDate: "Date",
     factItinerary: "Itinerary",

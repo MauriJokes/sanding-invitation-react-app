@@ -1,7 +1,7 @@
-import quatrefoilRosette from "../../assets/motif/divider/quatrefoil-rosette.png";
-import scallopedRosette from "../../assets/motif/divider/scalloped-rosette.png";
-import scrollworkRosette from "../../assets/motif/divider/scrollwork-rosette.png";
-import leafyRosette from "../../assets/motif/divider/leafy-rosette.png";
+import quatrefoilRosette from "../../assets/motif/rosette/quatrefoil-rosette.png";
+import scallopedRosette from "../../assets/motif/rosette/scalloped-rosette.png";
+import scrollworkRosette from "../../assets/motif/rosette/scrollwork-rosette.png";
+import leafyRosette from "../../assets/motif/rosette/leafy-rosette.png";
 import "./shell.css";
 
 const tiles = [

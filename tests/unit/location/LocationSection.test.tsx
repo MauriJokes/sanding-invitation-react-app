@@ -40,7 +40,10 @@ describe("LocationSection (prayer for the couple)", () => {
   it("opens and closes with the owner's calligraphy, using the prayer words as alt text", () => {
     const { container } = renderIt();
     const images = Array.from(container.querySelectorAll("img"));
-    expect(images).toHaveLength(2);
+    expect(images).toHaveLength(3);
+    const divider = images.find((image) => image.alt === "");
+    expect(divider?.getAttribute("src")).toMatch(/divider-blue-flower-short.*\.png$/);
+    expect(divider?.closest("[aria-hidden=true]")).toBeTruthy();
     const opening = screen.getByAltText(strings.ms.prayerOpening);
     const closing = screen.getByAltText(strings.ms.prayerClosing);
     expect(opening.getAttribute("src")).toMatch(/bismillah-trimmed.*\.png$/);

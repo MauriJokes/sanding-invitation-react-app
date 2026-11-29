@@ -1,5 +1,6 @@
 import aminUrl from "../../assets/words/amin-trimmed.png";
 import bismillahUrl from "../../assets/words/bismillah-trimmed.png";
+import dividerBlueUrl from "../../assets/motif/divider/divider-blue-flower-short.png";
 import { useI18n } from "../../i18n/I18nProvider";
 
 /** The prayer replaces the standalone venue section; directions remain in Details. */
@@ -22,9 +23,10 @@ export function LocationSection() {
         />
         <div
           aria-hidden="true"
-          className="text-gold mx-auto my-7 flex max-w-[12rem] items-center gap-4 before:h-px before:flex-1 before:bg-current after:h-px after:flex-1 after:bg-current"
+          className="mx-auto my-6 flex max-w-[12rem] items-center before:h-px before:flex-1 before:bg-current after:h-px after:flex-1 after:bg-current"
         >
-          <span className="size-2 rotate-45 border border-current" />
+          {/* <span className="size-2 rotate-45 border border-current" /> */}
+          <img src={dividerBlueUrl} alt="" className="h-auto w-auto" />
         </div>
         <h2
           id="prayer-heading"

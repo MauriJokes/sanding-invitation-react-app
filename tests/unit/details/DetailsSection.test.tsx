@@ -10,7 +10,6 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EVENT } from "../../../shared/config/event";
 import {
-  COUPLE,
   HOST_GROUPS,
   ITINERARY,
   ITINERARY_EN,
@@ -95,13 +94,23 @@ describe("owner-supplied copy", () => {
 });
 
 describe("DetailsSection", () => {
+  it("adjusts the lineage labels vertically between the names", () => {
+    renderIt();
+    for (const label of ["Binti", "Bin"]) {
+      const element = screen.getByText(label);
+      expect(element.className).toContain("tracking-[0.24em]");
+      expect(element.className).toContain("relative");
+      expect(element.className).toContain("-top-1");
+    }
+  });
+
   it("keeps the botanical artwork decorative and outside the reading content", () => {
     const { container } = renderIt();
     const layer = container.querySelector(".details-botanicals");
     const content = container.querySelector(".details-content");
     expect(layer?.getAttribute("aria-hidden")).toBe("true");
     expect(layer?.querySelectorAll(".details-stem").length).toBeGreaterThan(30);
-    expect(layer?.querySelectorAll(".details-flower")).toHaveLength(3);
+    expect(layer?.querySelectorAll(".details-flower")).toHaveLength(2);
     expect(
       Array.from(layer?.querySelectorAll("img") ?? []).every(
         (image) => image.alt === "",
@@ -120,12 +129,24 @@ describe("DetailsSection", () => {
   });
 
   it("shows the couple's full names", () => {
-    renderIt();
-    for (const name of COUPLE) expect(screen.getByText(name)).toBeTruthy();
-    expect(COUPLE[0]).toBe(
-      "Dk Izyan Naqiyah binti Pengiran Haji Mohd. Jaludin",
+    const { container } = renderIt();
+    const names = Array.from(container.querySelectorAll(".details-name-group"), (group) =>
+      group.textContent?.trim(),
     );
-    expect(COUPLE[1]).toBe("Nik Adam Danish bin Nik Joharris");
+    expect(names).toEqual([
+      "Dayangku Izyan Naqiyah Binti Pengiran Haji Mohamad Jaludin",
+      "Nik Adam Danish Bin Nik Joharris",
+    ]);
+  });
+
+  it("uses the same responsive name styling for both people", () => {
+    renderIt();
+    const brideName = screen.getByText("Pengiran Haji Mohamad Jaludin", { selector: ".font-couple" });
+    expect(brideName.className).toContain("max-md:w-[calc(100vw-1.5rem)]");
+    expect(brideName.closest(".details-name-group")?.parentElement?.className).toContain(
+      "grid-cols-[minmax(0,1fr)]",
+    );
+    expect(screen.getByText("Nik Joharris").className).toBe(brideName.className);
   });
 
   it("shows the date (Gregorian and Islamic), the itinerary and the venue with room as a description list", () => {
@@ -220,10 +241,13 @@ describe("DetailsSection", () => {
     expect(
       container.querySelectorAll("iframe, object, embed, input").length,
     ).toBe(0);
-    expect(container.querySelectorAll(".details-content img")).toHaveLength(1);
-    expect(container.querySelectorAll("div[aria-hidden=true]")).toHaveLength(
-      1 + 3,
-    );
+    const contentImages = Array.from(container.querySelectorAll<HTMLImageElement>(".details-content img"));
+    expect(contentImages).toHaveLength(5);
+    expect(contentImages.filter((image) => image.alt === "")).toHaveLength(4);
+    expect(contentImages.filter((image) => image.alt !== "")).toHaveLength(1);
+    expect(contentImages.filter((image) => image.alt === "").every(
+      (image) => image.closest("[aria-hidden=true]"),
+    )).toBe(true);
     const rails = container.querySelectorAll("li > [aria-hidden=true]");
     expect(rails).toHaveLength(ITINERARY.length);
     expect(
@@ -236,7 +260,7 @@ describe("DetailsSection", () => {
     ).toBe(true);
     expect(rails[rails.length - 1]?.className).not.toContain("after:h-6");
     expect(rails[rails.length - 1]?.className).toContain("self-start");
-    expect(screen.getByText(COUPLE[0]!).className).toContain(
+    expect(screen.getByText("Dayangku Izyan Naqiyah").className).toContain(
       "md:text-[clamp(1.75rem,2.8vw,2.5rem)]",
     );
   });
@@ -280,15 +304,17 @@ describe("DetailsSection", () => {
     });
   });
 
-  it("makes the couple the focus: their names are larger than the body text and the families' are smaller", () => {
+  it("makes the couple the focus: their names are larger than body and family text", () => {
     renderIt();
     const size = (el: Element) =>
       /text-\[(?:clamp\()?([\d.]+)rem/.exec(el.className)?.[1];
-    const couple = screen.getByText(COUPLE[0]!);
-    const family = screen.getByText(HOST_GROUPS[0]![0]!.name).closest("p")!;
+    const couple = screen.getByText("Dayangku Izyan Naqiyah");
+    const family = screen
+      .getByText(HOST_GROUPS[0]![0]!.name, { selector: ".font-semibold" })
+      .closest("p")!;
     const body = screen.getByText(strings.ms.detailsIntro);
     expect(Number(size(couple))).toBeGreaterThan(Number(size(body)));
-    expect(Number(size(family))).toBeLessThan(Number(size(body)));
+    expect(Number(size(couple))).toBeGreaterThan(Number(size(family)));
   });
 
   it("offers a directions link that opens the owner's map URL in a new tab, safely", () => {

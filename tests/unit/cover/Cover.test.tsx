@@ -63,6 +63,12 @@ describe("Cover", () => {
     expect(cover.getAttribute("data-state")).toBe("closed");
   });
 
+  it("gives the cover ampersand its own sizing", () => {
+    renderApp();
+    const cover = screen.getByRole("region", { name: "Muka depan jemputan" });
+    expect(cover.querySelector(".cover-name-amp")?.textContent).toBe("&");
+  });
+
   it("keeps the page inert and the scroll locked until the gate has opened", () => {
     renderApp();
     expect(pageWrapper().hasAttribute("inert")).toBe(true);

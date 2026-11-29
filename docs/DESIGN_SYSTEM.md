@@ -80,6 +80,7 @@ Verified contrast ratios: ivory on navy 9.19; ivory on navy-deep 11.5; gold-brig
 - **Aston**: couple names in the Details section.
 - **Cormorant Garamond** (400/500/600, italic 400/500): everything else. Body 500 at 1.25 rem / line-height 1.5; labels and headings 600, uppercase, letter-spacing .1 to .34 em; helper text italic; lining, tabular numerals for the countdown and count.
 - Hero names: `clamp(4.6rem, 22vw, 8.5rem)` on mobile; from 768 px a single line at `clamp(4.5rem, min(10vw, 17vh), 9rem)`.
+- The cover and hero ampersands are smaller than the couple's names. In Details, each name is grouped around a smaller italic bin/binti, with the localized connector between the two groups. On phones, names use a wider, softly backed area, and Izyan's family name is sized to encourage a single line while allowing natural wrapping on narrow screens or enlarged text.
 
 **Layout.** 4 px spacing base; content column max-width 42 rem; section padding 4.5 rem vertical, 1.5 rem horizontal; breakpoints 360 / 640 / 768 (nav switch) / 1024; touch targets at least 44 px (inputs and buttons 48 px).
 
@@ -87,7 +88,7 @@ Verified contrast ratios: ivory on navy 9.19; ivory on navy-deep 11.5; gold-brig
 
 **States.** Focus: 2 px outline, `gold-bright` on navy and `navy` on ivory, 3 px offset. Selected controls show a check mark as well as a fill (never colour alone). Notices use a 3 px burgundy left rule. Disabled stepper buttons at 35% opacity.
 
-**Motion tokens.** Gate: 0.9 s, `cubic-bezier(.65,.05,.25,1)`, 0.25 s delay. Entrance: 0.9 s ease-out rise (16 px), 0.16 s stagger, starting 1.05 s after Buka. Corner sway: ±1.5° over 7 s; tassel swing ±6° over 5.2 s. Rosettes: 36 to 84 s per turn, mixed directions. Particles: 14 to 28 s fall, 3 to 6 s drift.
+**Motion tokens.** Gate: 0.9 s, `cubic-bezier(.65,.05,.25,1)`, 0.25 s delay. Entrance: 0.9 s ease-out rise (16 px), 0.16 s stagger, starting 1.05 s after Buka. Tassel swing: ±14° over 5.2 s; medallions remain still. Rosettes: 36 to 84 s per turn, mixed directions. Particles: 14 to 28 s fall, 3 to 6 s drift.
 
 ## 3a. Reusable assets
 
@@ -96,7 +97,7 @@ Verified contrast ratios: ivory on navy 9.19; ivory on navy-deep 11.5; gold-brig
 | Tile (120 x 120 viewBox, tiled at 84 px)    | `design-assets/textures/tile.svg`    | Recreated by the agent from the moodboard palette; owner approved the feel                                                        |
 | Rosette (animated overlay, 72 x 72 viewBox) | `design-assets/textures/rosette.svg` | Same circle as the tile corner; rendered at 50.4 px centred on the 84 px grid points                                              |
 | Tassel                                      | `design-assets/textures/tassel.svg`  | Uses `currentColor`; gold on navy                                                                                                 |
-| Medallion                                   | spec only                            | Quarter circle (radius 196 in a 200 box) filled with the tile, 2 px gold edge plus a thin inner gold arc, navy-deep fallback fill |
+| Medallion                                   | `src/assets/motif/sanding-medallion.png` | Owner-supplied corner artwork, mirrored for the left corner |
 | Monogram                                    | `src/assets/monogram/monogram.png`   | Owner-supplied transparent gold artwork; decorative on the cover and a compact home link in navigation                            |
 
 ## 4. Layout principles
@@ -124,10 +125,10 @@ Verified contrast ratios: ivory on navy 9.19; ivory on navy-deep 11.5; gold-brig
 - **Cover and gate:** a slate plaque (monogram, "Walimatul Urus", names, date, **Buka**) surrounded by the supplied botanical artwork, over tiled door panels and a navy geometric field. Leaves and flowers sway gently at staggered speeds, and tile rosettes rotate slowly; all pause in a hidden tab and remain still with reduced motion. On wider screens the navy field forms a centered diamond, with tiles visible at both sides. Pressing Buka fades the arrangement, then slides the panels apart onto the live page. The cover is then removed from rendering. The cover never gates essential information.
 - **Details:** the supplied fern artwork forms a full, varied border emerging from the sides, with a few rounded branches and blue flowers. A clear central reading area keeps foliage away from the copy and controls. The foliage and flowers sway at staggered speeds, pause in hidden tabs and remain still with reduced motion. The Doa section remains undecorated.
 - **Hero:** a full-width tile band (168 px) at the bottom whose rosettes rotate slowly in mixed directions and speeds; after the gate opens, heading, names, date and the scroll cue rise in sequence and the band rises with them. No pattern sits behind text.
-- **Corners:** a quarter tile-medallion in each top corner swaying about 1.5 degrees with a tassel swinging like a pendulum (gold thread on navy). Tassels are hidden below 360 px wide.
+- **Corners:** the supplied decorative medallion artwork sits still in each top corner, with a tassel attached to its lower edge swinging like a pendulum (gold thread on navy). Medallions are slightly larger on mobile; tassels are hidden below 360 px wide.
 - **Particles:** gold specks and small tile-derived rosettes drifting down behind content (14 on mobile, 24 on desktop).
-- **Still static by design:** the section dividers display all four square tile designs, in varied sequences between sections, framed by navy bands and fine gold edges. Their complete artwork fits in one responsive row, with extra repetitions on wide screens to keep the tiles in proportion. The tile inside the medallions also remains static.
-- **Constraints:** animate `transform` and `opacity` only; pause when the tab is hidden; decoration is `aria-hidden` with `pointer-events: none`; with `prefers-reduced-motion` the gate becomes a short crossfade and the rosettes, corners, tassels and particles stop or switch off; no animation dependency unless CSS cannot do it. Measure on a mid-range phone in M6 and trim rosettes if needed.
+- **Still static by design:** the section dividers display all four square tile designs, in varied sequences between sections, framed by navy bands and fine gold edges. Their complete artwork fits in one responsive row, with extra repetitions on wide screens to keep the tiles in proportion. The artwork inside the medallions also remains static.
+- **Constraints:** animate `transform` and `opacity` only; pause when the tab is hidden; decoration is `aria-hidden` with `pointer-events: none`; with `prefers-reduced-motion` the gate becomes a short crossfade and the rosettes, tassels and particles stop or switch off; no animation dependency unless CSS cannot do it. Measure on a mid-range phone in M6 and trim rosettes if needed.
 - **Accessibility:** Buka is a real button; page content is `inert` until opened; focus moves to the main heading; the site works with animation disabled.
 - **Audio:** the music starts when the guest presses **Buka** (their own gesture, per the owner on 2026-11-15) and never otherwise: no autoplay on load, and the browser may still refuse. The play/pause control in the navigation bar always stops it; its icon shows the state, and a failure shows "Muzik tidak tersedia" without affecting the page.
 

@@ -11,15 +11,13 @@ type RiseStyle = CSSProperties & { "--i": number };
 function Corner({ side }: { side: "left" | "right" }) {
   return (
     <div aria-hidden="true" className={`hero-corner hero-corner-${side}`}>
-      <div className="hero-sway">
-        <svg className="hero-medallion" viewBox="0 0 200 200">
-          <use href="#sanding-medallion" />
+      <svg className="hero-medallion" viewBox="0 0 200 200">
+        <use href="#sanding-medallion" />
+      </svg>
+      <div className="hero-tassel">
+        <svg viewBox="0 0 40 130">
+          <use href="#sanding-tassel" />
         </svg>
-        <div className="hero-tassel">
-          <svg viewBox="0 0 40 130">
-            <use href="#sanding-tassel" />
-          </svg>
-        </div>
       </div>
     </div>
   );

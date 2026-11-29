@@ -34,11 +34,6 @@ export const HOST_GROUPS: readonly (readonly Person[])[] = [
 
 export const HOST_TITLE = "Yang Mulia";
 
-export const COUPLE: readonly string[] = [
-  "Dk Izyan Naqiyah binti Pengiran Haji Mohd. Jaludin",
-  "Nik Adam Danish bin Nik Joharris",
-];
-
 export const ITINERARY = [
   { time: "7:15 MLM", item: "Menerima Jemputan" },
   { time: "8:15 MLM", item: "Perarakan Masuk Raja Sehari" },

@@ -259,7 +259,7 @@ export function RsvpSection({ invite }: { invite?: string }) {
           >
             {t.successTitle}
           </h2>
-          <p className="mt-4">
+          <p className="mt-4 text-base">
             {done.status === "attending"
               ? t.successAttending
               : t.successDeclined}
@@ -296,7 +296,7 @@ export function RsvpSection({ invite }: { invite?: string }) {
               </div>
             )}
           </dl>
-          <p className="text-slate mt-6 text-base italic">{t.successFinal}</p>
+          <p className="mt-6 text-sm italic">{t.successFinal}</p>
         </div>
       );
     }

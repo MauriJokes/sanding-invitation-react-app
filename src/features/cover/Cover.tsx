@@ -175,7 +175,7 @@ export function Cover({ onOpening, onOpened }: CoverProps) {
             <p className="cover-title">{EVENT.title}</p>
             <p className="cover-names font-couple">
               <span className="cover-name-first">Izyan</span>
-              <span>&amp;</span>
+              <span className="cover-name-amp">&amp;</span>
               <span className="cover-name-second">Adam</span>
             </p>
             <p className="cover-date">{date}</p>

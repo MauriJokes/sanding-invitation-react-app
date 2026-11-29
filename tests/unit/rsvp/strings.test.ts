@@ -34,12 +34,13 @@ describe("UI strings", () => {
     );
   });
 
-  it("uses the current ceremonial Malay attending confirmation and names the couple in other confirmations", () => {
+  it("uses ceremonial attending confirmations and names the couple in declined confirmations", () => {
     expect(strings.ms.successAttending).toContain("Majlis tersebut");
     expect(strings.ms.successAttending).not.toMatch(/Izyan|Adam/);
+    expect(strings.en.successAttending).toContain("aforementioned ceremony");
+    expect(strings.en.successAttending).not.toMatch(/Izyan|Adam/);
     for (const text of [
       strings.ms.successDeclined,
-      strings.en.successAttending,
       strings.en.successDeclined,
     ]) {
       expect(text).toMatch(/Izyan/);

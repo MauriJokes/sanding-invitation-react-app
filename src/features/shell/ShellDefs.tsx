@@ -1,23 +1,12 @@
-import tileUrl from "../../assets/motif/tile.svg";
+import medallionUrl from "../../assets/motif/sanding-medallion.png";
 
-/** Shared SVG symbols for the hero corners: a quarter tile medallion and the tassel. Rendered once per page. */
+/** Shared SVG symbols for the hero corners, rendered once per page. */
 export function ShellDefs() {
   return (
     <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
       <defs>
-        <pattern id="sanding-tile" width="84" height="84" patternUnits="userSpaceOnUse">
-          <image href={tileUrl} width="84" height="84" />
-        </pattern>
-        <clipPath id="sanding-quarter">
-          <path d="M0 0H196A196 196 0 0 1 0 196Z" />
-        </clipPath>
         <symbol id="sanding-medallion" viewBox="0 0 200 200">
-          <path d="M0 0H196A196 196 0 0 1 0 196Z" fill="#1b2352" />
-          <g clipPath="url(#sanding-quarter)">
-            <rect width="200" height="200" fill="url(#sanding-tile)" />
-          </g>
-          <path d="M0 0H196A196 196 0 0 1 0 196Z" fill="none" stroke="#b8a472" strokeWidth="2" />
-          <path d="M0 0H186A186 186 0 0 1 0 186Z" fill="none" stroke="#b8a472" strokeWidth=".8" opacity=".8" />
+          <image href={medallionUrl} width="200" height="200" transform="translate(200 0) scale(-1 1)" />
         </symbol>
         <symbol id="sanding-tassel" viewBox="0 0 40 130">
           <g fill="none" stroke="currentColor" strokeLinecap="round">

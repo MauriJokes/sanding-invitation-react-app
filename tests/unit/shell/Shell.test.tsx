@@ -8,10 +8,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../../src/App";
-import quatrefoilRosette from "../../../src/assets/motif/divider/quatrefoil-rosette.png";
-import scallopedRosette from "../../../src/assets/motif/divider/scalloped-rosette.png";
-import scrollworkRosette from "../../../src/assets/motif/divider/scrollwork-rosette.png";
-import leafyRosette from "../../../src/assets/motif/divider/leafy-rosette.png";
+import quatrefoilRosette from "../../../src/assets/motif/rosette/quatrefoil-rosette.png";
+import scallopedRosette from "../../../src/assets/motif/rosette/scalloped-rosette.png";
+import scrollworkRosette from "../../../src/assets/motif/rosette/scrollwork-rosette.png";
+import leafyRosette from "../../../src/assets/motif/rosette/leafy-rosette.png";
 import { OPEN_MS } from "../../../src/features/cover/Cover";
 import { TileDivider } from "../../../src/features/shell/TileDivider";
 import { I18nProvider } from "../../../src/i18n/I18nProvider";
@@ -253,6 +253,7 @@ describe("Shell", () => {
       ),
     ).toEqual(["Izyan", "&", "Adam"]);
     expect(h1.querySelectorAll(":scope > span")).toHaveLength(3);
+    expect(h1.querySelector(".hero-amp")?.textContent).toBe("&");
     expect(h1.getAttribute("tabindex")).toBe("-1");
   });
 

@@ -119,21 +119,17 @@
   height: var(--m);
   pointer-events: none;
 }
+@media (max-width: 767px) {
+  .hero-corner {
+    --m: clamp(128px, 34vw, 210px);
+  }
+}
 .hero-corner-left {
   left: 0;
 }
 .hero-corner-right {
   right: 0;
   transform: scaleX(-1);
-}
-.hero-sway {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 0;
-  animation: hero-sway 7s ease-in-out infinite alternate;
-}
-.hero-corner-right .hero-sway {
-  animation-delay: -3.5s;
 }
 .hero-medallion {
   display: block;
@@ -142,8 +138,8 @@
 }
 .hero-tassel {
   position: absolute;
-  top: calc(var(--m) * 0.66);
-  left: calc(var(--m) * 0.69);
+  top: calc(var(--m) * 0.64);
+  left: calc(var(--m) * 0.415);
   width: calc(var(--m) * 0.17);
   color: var(--color-gold-bright);
   transform-origin: 50% 0;
@@ -157,20 +153,12 @@
   width: 100%;
   overflow: visible;
 }
-@keyframes hero-sway {
-  from {
-    transform: rotate(-1.5deg);
-  }
-  to {
-    transform: rotate(1.5deg);
-  }
-}
 @keyframes hero-swing {
   from {
-    transform: rotate(-6deg);
+    transform: rotate(-14deg);
   }
   to {
-    transform: rotate(6deg);
+    transform: rotate(14deg);
   }
 }
 @media (max-width: 359px) {
@@ -281,13 +269,11 @@
 
 .page-hidden .particle,
 .page-hidden .particle i,
-.page-hidden .hero-sway,
 .page-hidden .hero-tassel {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-sway,
   .hero-tassel {
     animation: none;
   }
