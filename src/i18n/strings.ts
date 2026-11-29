@@ -91,6 +91,7 @@ export interface Strings {
   switchLanguageLabel: string;
   switchLanguageText: string;
   navLabel: string;
+  navHome: string;
   navDetails: string;
   navRsvp: string;
   navLocation: string;
@@ -232,6 +233,7 @@ export const strings: Record<Lang, Strings> = {
     switchLanguageLabel: "Switch language to English",
     switchLanguageText: "EN",
     navLabel: "Navigasi utama",
+    navHome: "Ke bahagian atas jemputan",
     navDetails: "Butiran",
     navRsvp: "RSVP",
     navLocation: "Lokasi",
@@ -374,6 +376,7 @@ export const strings: Record<Lang, Strings> = {
     switchLanguageLabel: "Tukar bahasa ke Bahasa Melayu",
     switchLanguageText: "BM",
     navLabel: "Main navigation",
+    navHome: "Go to the top of the invitation",
     navDetails: "Details",
     navRsvp: "RSVP",
     navLocation: "Location",

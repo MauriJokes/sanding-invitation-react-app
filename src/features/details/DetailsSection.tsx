@@ -15,7 +15,7 @@ const eyebrow =
   "text-[0.85rem] font-semibold uppercase tracking-[0.24em] text-gold-ink";
 const body = "text-[1.0rem]";
 const coupleName =
-  "text-[clamp(1.60rem,6vw,5rem)] font-couple leading-[1.3] tracking-[0.06em] text-balance";
+  "text-[clamp(1.60rem,6vw,5rem)] font-couple leading-[1.3] tracking-[0.06em] text-balance md:text-[clamp(1.75rem,2.8vw,2.5rem)]";
 const actionClass =
   "inline-flex min-h-12 min-w-0 flex-1 items-center justify-center rounded-[2px] border border-navy-deep px-3 text-center text-[0.8rem] font-semibold uppercase leading-tight tracking-[0.14em] no-underline sm:px-6 sm:text-[0.9rem] sm:tracking-[0.2em]";
 const primaryAction = `${actionClass} bg-navy-deep text-gold-bright hover:bg-gold-bright hover:text-navy-deep`;
@@ -49,6 +49,7 @@ function Ampersand({ large = false }: { large?: boolean }) {
 /** The invitation text, the couple and the event facts, from the owner-supplied copy. The couple is the focus; the families are set smaller. */
 export function DetailsSection() {
   const { t, lang } = useI18n();
+  const itinerary = lang === "en" ? ITINERARY_EN : ITINERARY;
   const [bride, groom] = [HOST_GROUPS.slice(0, 2), HOST_GROUPS.slice(2)];
   const { state, copy } = useCopy(`${EVENT.venueName}, ${EVENT.venueAddress}`);
   const message =
@@ -167,34 +168,36 @@ export function DetailsSection() {
           <div>
             <dt className={eyebrow}>{t.factItinerary}</dt>
             <dd className="mx-auto max-w-sm md:max-w-md">
-              <ul className="mt-3 flex flex-col">
-                {(lang === "en" ? ITINERARY_EN : ITINERARY).map(
-                  (entry, i, all) => (
-                    <li
-                      key={i}
-                      className="flex flex-col items-center text-center"
+              <ul className="mx-auto mt-4 flex max-w-[28rem] flex-col">
+                {itinerary.map((entry, i) => (
+                  <li
+                    key={i}
+                    className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 pb-6 last:pb-0"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`before:bg-gold relative flex justify-center before:absolute before:inset-y-0 before:w-px ${
+                        i < itinerary.length - 1
+                          ? "after:bg-gold self-stretch after:absolute after:top-full after:h-6 after:w-px"
+                          : "h-5 self-start"
+                      }`}
                     >
+                      <i className="bg-ivory border-gold relative z-10 mt-[0.35rem] block size-[9px] rotate-45 border" />
+                    </span>
+                    <span className="text-left">
                       {entry.time ? (
-                        <span className="text-gold-ink text-[0.8rem] font-semibold tracking-[0.14em]">
+                        <span className="text-gold-ink block text-[0.8rem] font-semibold tracking-[0.14em]">
                           {entry.time}
                         </span>
                       ) : null}
                       <span
-                        className={`${body} leading-snug font-light text-balance`}
+                        className={`${body} block leading-snug font-light text-balance`}
                       >
                         {entry.item}
                       </span>
-                      {i < all.length - 1 ? (
-                        <div
-                          aria-hidden="true"
-                          className="text-gold my-1.5 flex flex-col items-center before:h-3 before:w-px before:bg-current after:h-3 after:w-px after:bg-current"
-                        >
-                          <i className="my-0.5 block size-[7px] rotate-45 border border-current" />
-                        </div>
-                      ) : null}
-                    </li>
-                  ),
-                )}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </dd>
           </div>

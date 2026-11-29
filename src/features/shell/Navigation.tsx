@@ -1,5 +1,5 @@
 import { LanguageToggle } from "../../components/LanguageToggle";
-// import { Monogram } from "../../components/Monogram";
+import { Monogram } from "../../components/Monogram";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useActiveSection } from "../../lib/useActiveSection";
 import { useTextFieldFocus } from "../../lib/useTextFieldFocus";
@@ -26,7 +26,13 @@ export function Navigation({ sectionIds, player }: NavigationProps) {
       data-typing={typing ? "true" : undefined}
       className="border-gold bg-navy-deep fixed inset-x-0 bottom-0 z-20 flex items-stretch border-t pb-[env(safe-area-inset-bottom)] data-[typing=true]:max-md:hidden md:sticky md:inset-x-auto md:top-0 md:bottom-auto md:h-14 md:justify-between md:border-t-0 md:border-b md:px-3 md:pb-0"
     >
-      {/* <Monogram className="hidden self-center pl-1 text-[1.25rem] md:flex" /> */}
+      <a
+        href="#main"
+        aria-label={t.navHome}
+        className="text-gold-bright hover:text-ivory focus-visible:outline-gold-bright grid min-h-14 w-9 shrink-0 place-items-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 md:w-14"
+      >
+        <Monogram className="w-6 md:w-9" />
+      </a>
       <ul className="m-0 flex min-w-0 flex-1 list-none p-0 md:justify-center md:gap-1">
         {items.map((item) => (
           <li key={item.id} className="flex flex-1 md:flex-none">

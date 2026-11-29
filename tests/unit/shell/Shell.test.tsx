@@ -128,11 +128,17 @@ describe("Shell", () => {
     const hrefs = Array.from(bar.querySelectorAll("a")).map((a) =>
       a.getAttribute("href"),
     );
-    expect(hrefs).toEqual(["#details", "#rsvp", "#prayer", "#guestbook"]);
+    expect(hrefs).toEqual([
+      "#main",
+      "#details",
+      "#rsvp",
+      "#prayer",
+      "#guestbook",
+    ]);
     for (const href of hrefs)
       expect(document.querySelector(href!)).not.toBeNull();
     // the page itself runs in the same order as the bar
-    const order = hrefs.map((h) => document.querySelector(h!)!);
+    const order = hrefs.slice(1).map((h) => document.querySelector(h!)!);
     for (let i = 1; i < order.length; i++) {
       expect(
         order[i - 1]!.compareDocumentPosition(order[i]!) &
@@ -240,7 +246,12 @@ describe("Shell", () => {
     expect(
       screen.getAllByRole("heading", { level: 1, hidden: true }),
     ).toHaveLength(1);
-    expect(h1.textContent).toBe("Izyan & Adam");
+    expect(
+      Array.from(
+        h1.querySelectorAll(":scope > span"),
+        (span) => span.textContent,
+      ),
+    ).toEqual(["Izyan", "&", "Adam"]);
     expect(h1.querySelectorAll(":scope > span")).toHaveLength(3);
     expect(h1.getAttribute("tabindex")).toBe("-1");
   });

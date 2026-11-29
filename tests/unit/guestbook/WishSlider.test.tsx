@@ -7,6 +7,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import useEmblaCarousel from "embla-carousel-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PublicGuestbookEntry } from "../../../shared/guestbook/constants";
 import { WishSlider } from "../../../src/features/guestbook/WishSlider";
@@ -15,7 +16,7 @@ import { strings } from "../../../src/i18n/strings";
 import { embla } from "./fakeEmbla";
 
 vi.mock("embla-carousel-react", async () => ({
-  default: (await import("./fakeEmbla")).default,
+  default: vi.fn((await import("./fakeEmbla")).default),
 }));
 
 const ms = strings.ms;
@@ -47,8 +48,6 @@ const show = (over: Props = {}) => render(tree(over));
 const counter = () => document.querySelector("p.tabular-nums")?.textContent;
 const region = () =>
   screen.getByRole("region", { name: ms.guestbookListLabel });
-const pause = () => screen.getByRole("button", { name: ms.guestbookPause });
-const play = () => screen.getByRole("button", { name: ms.guestbookPlay });
 const next = () =>
   screen.getByRole<HTMLButtonElement>("button", { name: ms.guestbookNext });
 const prev = () =>
@@ -71,6 +70,15 @@ afterEach(() => {
 });
 
 describe("controls", () => {
+  it("uses the chosen carousel transition speed", () => {
+    show();
+    expect(vi.mocked(useEmblaCarousel)).toHaveBeenCalledWith({
+      align: "center",
+      containScroll: false,
+      duration: 20,
+    });
+  });
+
   it.each([
     ["ms", strings.ms],
     ["en", strings.en],
@@ -235,21 +243,15 @@ describe("auto-play", () => {
     expect(counter()).toBe("04 / 04");
   });
 
-  it("is paused with a Play button, and the pause is announced politely", () => {
+  it("auto-plays without Play/Pause controls or a live announcement", () => {
     show();
     expect(
-      region().querySelector("[aria-live]")?.getAttribute("aria-live"),
-    ).toBe("off");
-    fireEvent.click(pause());
-    expect(
-      region().querySelector("[aria-live]")?.getAttribute("aria-live"),
-    ).toBe("polite");
-    wait(60_000);
-    expect(embla.api?.scrollNext).not.toHaveBeenCalled();
-    fireEvent.click(play());
+      screen.queryByRole("button", { name: ms.guestbookPause }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: ms.guestbookPlay })).toBeNull();
+    expect(region().querySelector("[aria-live]")).toBeNull();
     wait(6000);
     expect(embla.api?.scrollNext).toHaveBeenCalledTimes(1);
-    expect(pause()).toBeTruthy();
   });
 
   it("pauses while a mouse is over the slider and resumes when it leaves", () => {
@@ -349,18 +351,17 @@ describe("reduced motion", () => {
     })),
   );
 
-  it("starts paused, so nothing moves until the guest chooses to play", () => {
+  it("continues auto-playing when reduced motion is enabled", () => {
     show();
-    expect(play()).toBeTruthy();
-    wait(60_000);
-    expect(embla.api?.scrollNext).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: ms.guestbookPlay })).toBeNull();
+    wait(6000);
+    expect(embla.api?.scrollNext).toHaveBeenCalledWith(true);
   });
 
   it("changes wish without sliding, by hand and in auto-play", () => {
     show();
     fireEvent.click(next());
     expect(embla.api?.scrollNext).toHaveBeenLastCalledWith(true);
-    fireEvent.click(play());
     wait(6000);
     expect(embla.api?.scrollNext).toHaveBeenLastCalledWith(true);
   });

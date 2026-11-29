@@ -133,7 +133,8 @@ html.cover-open {
   border: 1px solid var(--color-gold);
 }
 .cover-monogram {
-  font-size: clamp(29px, 10vw, 42px);
+  width: clamp(32px, 10vw, 42px);
+  flex: none;
 }
 .cover-title {
   margin: 20px 0 15px;
@@ -264,7 +265,7 @@ html.cover-open {
     height: 62%;
   }
   .cover-monogram {
-    font-size: clamp(48px, min(3.4vw, 5.8svh), 64px);
+    width: clamp(48px, min(3.4vw, 5.8svh), 64px);
   }
   .cover-title {
     font-size: clamp(12px, min(0.8vw, 1.45svh), 16px);

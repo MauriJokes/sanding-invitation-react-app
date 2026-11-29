@@ -16,7 +16,12 @@ const renderApp = (invite?: string) =>
 
 beforeEach(() => {
   mockFetch((call) =>
-    call.path === "/api/guestbook" ? { status: 200, json: { data: { entries: [], nextCursor: null }, error: null } } : configReply(2),
+    call.path === "/api/guestbook"
+      ? {
+          status: 200,
+          json: { data: { entries: [], nextCursor: null }, error: null },
+        }
+      : configReply(2),
   );
 });
 afterEach(() => {
@@ -28,10 +33,20 @@ afterEach(() => {
 describe("App shell", () => {
   it("renders the couple, event title, venue and date in the venue timezone", async () => {
     renderApp();
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Izyan & Adam");
+    const names = screen.getByRole("heading", { level: 1 });
+    expect(
+      Array.from(
+        names.querySelectorAll(":scope > span"),
+        (span) => span.textContent,
+      ),
+    ).toEqual(["Izyan", "&", "Adam"]);
     expect(screen.getAllByText(EVENT.title).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("The Rizqun International Hotel").length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Isnin, 28 Disember 2026/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("The Rizqun International Hotel").length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/Isnin, 28 Disember 2026/i).length,
+    ).toBeGreaterThan(0);
     await screen.findByLabelText(strings.ms.familyLabel);
   });
 
@@ -51,15 +66,21 @@ describe("App shell", () => {
     await screen.findByLabelText(strings.ms.familyLabel);
     expect(document.documentElement.lang).toBe("ms");
 
-    const toEnglish = screen.getByRole("button", { name: "Switch language to English" });
+    const toEnglish = screen.getByRole("button", {
+      name: "Switch language to English",
+    });
     expect(toEnglish.getAttribute("lang")).toBe("en");
     fireEvent.click(toEnglish);
     expect(document.documentElement.lang).toBe("en");
     expect(screen.getByRole("link", { name: "Skip to content" })).toBeTruthy();
-    expect(screen.getAllByText(/Monday, 28 December 2026/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/Monday, 28 December 2026/i).length,
+    ).toBeGreaterThan(0);
     expect(screen.getByLabelText(strings.en.familyLabel)).toBeTruthy();
 
-    const toMalay = screen.getByRole("button", { name: "Tukar bahasa ke Bahasa Melayu" });
+    const toMalay = screen.getByRole("button", {
+      name: "Tukar bahasa ke Bahasa Melayu",
+    });
     expect(toMalay.getAttribute("lang")).toBe("ms");
     fireEvent.click(toMalay);
     expect(document.documentElement.lang).toBe("ms");
@@ -67,9 +88,15 @@ describe("App shell", () => {
 
   it("keeps what the guest typed when the language changes", async () => {
     renderApp();
-    const input = await screen.findByLabelText<HTMLInputElement>(strings.ms.familyLabel);
+    const input = await screen.findByLabelText<HTMLInputElement>(
+      strings.ms.familyLabel,
+    );
     fireEvent.change(input, { target: { value: "The Ahmad Family" } });
-    fireEvent.click(screen.getByRole("button", { name: "Switch language to English" }));
-    expect(screen.getByLabelText<HTMLInputElement>(strings.en.familyLabel).value).toBe("The Ahmad Family");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Switch language to English" }),
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>(strings.en.familyLabel).value,
+    ).toBe("The Ahmad Family");
   });
 });

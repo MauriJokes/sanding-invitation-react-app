@@ -162,6 +162,27 @@ describe("DetailsSection", () => {
     expect(container.textContent).not.toMatch(/hingga|sehingga|until/i);
   });
 
+  it("uses a left-aligned itinerary with a decorative diamond rail", () => {
+    const { container } = renderIt();
+    const items = Array.from(container.querySelectorAll("li"));
+    expect(items).toHaveLength(ITINERARY.length);
+    expect(items.every((item) => item.className.includes("grid-cols-"))).toBe(
+      true,
+    );
+    expect(
+      items.every(
+        (item) =>
+          item.querySelector('[aria-hidden="true"] i') !== null &&
+          item.querySelector("span.text-left") !== null,
+      ),
+    ).toBe(true);
+    expect(
+      Array.from(container.querySelectorAll('[aria-hidden="true"]')).filter(
+        (element) => element.className.includes("before:w-px"),
+      ),
+    ).toHaveLength(ITINERARY.length);
+  });
+
   it("shows the itinerary in English on the English page, with the same times in the same order", () => {
     const { container } = renderIt("en");
     const items = Array.from(container.querySelectorAll("li"));
@@ -200,9 +221,23 @@ describe("DetailsSection", () => {
       container.querySelectorAll("iframe, object, embed, input").length,
     ).toBe(0);
     expect(container.querySelectorAll(".details-content img")).toHaveLength(1);
-    // Botanical layer, three rules, and one separator between itinerary entries.
     expect(container.querySelectorAll("div[aria-hidden=true]")).toHaveLength(
-      1 + 3 + ITINERARY.length - 1,
+      1 + 3,
+    );
+    const rails = container.querySelectorAll("li > [aria-hidden=true]");
+    expect(rails).toHaveLength(ITINERARY.length);
+    expect(
+      Array.from(rails).every((rail) => rail.className.includes("before:w-px")),
+    ).toBe(true);
+    expect(
+      Array.from(rails)
+        .slice(0, -1)
+        .every((rail) => rail.className.includes("after:h-6")),
+    ).toBe(true);
+    expect(rails[rails.length - 1]?.className).not.toContain("after:h-6");
+    expect(rails[rails.length - 1]?.className).toContain("self-start");
+    expect(screen.getByText(COUPLE[0]!).className).toContain(
+      "md:text-[clamp(1.75rem,2.8vw,2.5rem)]",
     );
   });
 
@@ -230,15 +265,17 @@ describe("DetailsSection", () => {
     expect(follows(copy, firstEntry)).toBe(true);
   });
 
-  it("shows a time label only for the entries that have one, and separates entries with hidden decoration", () => {
+  it("shows a time label only for the entries that have one, with hidden diamond rails", () => {
     const { container } = renderIt();
     const items = Array.from(container.querySelectorAll("li"));
     items.forEach((li, index) => {
       const entry = ITINERARY[index]!;
-      const label = li.querySelector("span:first-child");
-      expect(label?.textContent).toBe(entry.time || entry.item);
-      expect(li.querySelectorAll("[aria-hidden=true]")).toHaveLength(
-        index < items.length - 1 ? 1 : 0,
+      const time = li.querySelector(".text-gold-ink");
+      const item = li.querySelector(".text-left > span:last-child");
+      expect(time?.textContent ?? "").toBe(entry.time);
+      expect(item?.textContent).toBe(entry.item);
+      expect(li.querySelectorAll(":scope > [aria-hidden=true]")).toHaveLength(
+        1,
       );
     });
   });

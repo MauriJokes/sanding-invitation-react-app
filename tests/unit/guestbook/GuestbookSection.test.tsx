@@ -638,7 +638,7 @@ describe("English", () => {
     expect(
       await screen.findByRole("region", { name: en.guestbookListLabel }),
     ).toBeTruthy();
-    expect(screen.getByText(en.guestbookLead)).toBeTruthy();
+    expect(screen.queryByText(en.guestbookLead)).toBeNull();
     openForm("en");
     expect(
       screen.getByRole("heading", { name: en.guestbookDialogTitle }),

@@ -40,7 +40,7 @@
 ## 4. Guestbook
 
 - [ ] Wishes are shown in a slider (no list); older wishes load as the guest nears the end.
-- [ ] Auto-play pauses on hover, drag, a hidden tab, an off-screen slider, an open pop-up and the Pause button, and starts paused with reduced motion.
+- [ ] Auto-play pauses on hover, drag, a hidden tab, an off-screen slider and an open pop-up. It continues with reduced motion but changes slides without a transition; there is no Play/Pause control.
 - [ ] The pop-up traps focus, closes with Escape, the close button and a click outside, and returns focus to its button.
 - [ ] A valid named message is stored and immediately visible.
 - [ ] The name is required, in the browser and in the API; a blank name is rejected and nothing is stored.

@@ -76,7 +76,7 @@ Allow visitors to share wedding wishes and read previously submitted messages
 
 ### Requirements
 - Show the wishes as a slider, one wish at a time with the neighbours faded at the edges, newest first. Arrows, swipe, drag and arrow keys move it; a counter and progress line show the position. There is no list and no "Load more" button: older pages are fetched with the cursor as the guest nears the end.
-- Auto-play moves on after a time that fits the message (about 6 to 14 seconds), loops to the newest wish only when no older ones remain, and pauses while the guest hovers, drags or focuses, while the tab is hidden or the slider is off screen, while the pop-up is open, and whenever the guest presses Pause. With reduced motion it starts paused and changes wish without sliding.
+- Auto-play moves on after a time that fits the message (about 6 to 14 seconds), loops to the newest wish only when no older ones remain, and pauses while the guest hovers or drags, while the tab is hidden or the slider is off screen, and while the pop-up is open. There is no Play/Pause control. With reduced motion it continues automatically but changes wishes without sliding.
 - "Leave a wish" opens a modal pop-up (`<dialog>`) with a required display name, a "Send privately" checkbox and a required message field. Escape, the close button or a click outside closes it. After sending, the pop-up thanks the guest; closing it returns the slider to the newest wish when the wish was published.
 - Publish valid named submissions immediately; show them newest first.
 - Private submissions (box ticked) are saved to MongoDB with their name and mirrored to the `Guestbook` worksheet but are never shown publicly. The confirmation text must say so. A submission without a name is rejected.

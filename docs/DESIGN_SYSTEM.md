@@ -97,7 +97,7 @@ Verified contrast ratios: ivory on navy 9.19; ivory on navy-deep 11.5; gold-brig
 | Rosette (animated overlay, 72 x 72 viewBox) | `design-assets/textures/rosette.svg` | Same circle as the tile corner; rendered at 50.4 px centred on the 84 px grid points                                              |
 | Tassel                                      | `design-assets/textures/tassel.svg`  | Uses `currentColor`; gold on navy                                                                                                 |
 | Medallion                                   | spec only                            | Quarter circle (radius 196 in a 200 box) filled with the tile, 2 px gold edge plus a thin inner gold arc, navy-deep fallback fill |
-| Monogram                                    | typographic placeholder              | "I" (gold) beside "A" (ivory) in Cormorant Garamond; replace with the owner's original when supplied                              |
+| Monogram                                    | `src/assets/monogram/monogram.png`   | Owner-supplied transparent gold artwork; decorative on the cover and a compact home link in navigation                            |
 
 ## 4. Layout principles
 
@@ -133,7 +133,7 @@ Verified contrast ratios: ivory on navy 9.19; ivory on navy-deep 11.5; gold-brig
 
 ## 5b. Navigation (approved)
 
-Below 768 px: fixed bottom bar with four icon-and-label anchors (Butiran, RSVP, Doa, Ucapan), a divider, then icon-only BM/EN and music controls. Safe-area padding, current section marked by a gold line as well as colour, hidden while a text field has focus. From 768 px: sticky top bar with the monogram left, anchors centred and controls right. The current section is also underlined on the top bar. A link appears only once its section exists on the page. The music control shows its state by a slash through the note (off) as well as colour.
+Below 768 px: fixed bottom bar with the compact monogram home link at left, four icon-and-label anchors (Butiran, RSVP, Doa, Ucapan), a divider, then icon-only BM/EN and music controls. Safe-area padding, current section marked by a gold line as well as colour, hidden while a text field has focus. From 768 px: sticky top bar with the monogram home link left, anchors centred and controls right. The current section is also underlined on the top bar. A link appears only once its section exists on the page. The music control shows its state by a slash through the note (off) as well as colour.
 
 ## 5c. Forms (built in M4)
 
@@ -146,10 +146,10 @@ Below 768 px: fixed bottom bar with four icon-and-label anchors (Butiran, RSVP, 
 
 ## 5e. Guestbook slider and pop-up (M6)
 
-- The section sits on `navy` (the RSVP above it is ivory). Heading, one intro line and a solid `gold-bright` button with `navy-deep` text open the pop-up.
+- The section sits on `navy` (the RSVP above it is ivory). The heading and a solid `gold-bright` button with `navy-deep` text open the pop-up; there is no intro line.
 - A wish is an ivory postcard with a 1 px `gold-bright` border and a second inner `gold` hairline (square 2 px corners like the buttons). A small stamp sits at the top right; the message occupies the left side, with a vertical rule separating the recipient and sender on the right. The card expands for long wishes or names. The card on screen is full strength; its neighbours are faded to half opacity and slightly smaller. Cards are 86% of the width on phones and 34 rem on desktop, running to the screen edges. The track is as tall as the wish on screen so a long wish does not leave a gap under short ones.
-- Controls under the slider: square 48 px gold-outlined arrows (disabled at the ends), a one-pixel progress line, a lining-numeral counter such as `01 / 20+` (the plus means older wishes are still to load) and a Pause/Play button with an icon and a text label.
-- Motion: sliding about 0.5 s; the fade, scale and progress changes respect `prefers-reduced-motion` (no sliding, no transitions, auto-play starts paused). Auto-play timing is in `src/features/guestbook/slideDelay.ts`.
+- Controls under the slider: square 48 px gold-outlined arrows (disabled at the ends), a one-pixel progress line and a lining-numeral counter such as `01 / 20+` (the plus means older wishes are still to load). There is no Pause/Play button.
+- Motion: Embla's slide duration setting is 20; the fade, scale and progress changes respect `prefers-reduced-motion` (no sliding or transitions). Auto-play continues with reduced motion. Auto-play timing is in `src/features/guestbook/slideDelay.ts`.
 - The pop-up is an ivory `<dialog>` with a 1 px `gold-bright` border, a `navy-deep` backdrop at 80%, a 48 px close button, and scrolls on small screens. The page behind does not scroll while it is open.
 
 ## 5d. Cover plaque

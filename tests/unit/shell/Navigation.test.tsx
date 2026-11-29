@@ -1,11 +1,24 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Navigation } from "../../../src/features/shell/Navigation";
 import { I18nProvider } from "../../../src/i18n/I18nProvider";
 
-type Callback = (entries: Array<{ isIntersecting: boolean; target: Element }>) => void;
-let observers: Array<{ cb: Callback; observed: Element[]; disconnected: boolean }> = [];
+type Callback = (
+  entries: Array<{ isIntersecting: boolean; target: Element }>,
+) => void;
+let observers: Array<{
+  cb: Callback;
+  observed: Element[];
+  disconnected: boolean;
+}> = [];
 
 class FakeObserver {
   entry: (typeof observers)[number];
@@ -21,9 +34,17 @@ class FakeObserver {
   }
 }
 
-const player = { playing: false, unavailable: false, play: vi.fn(), toggle: vi.fn() };
+const player = {
+  playing: false,
+  unavailable: false,
+  play: vi.fn(),
+  toggle: vi.fn(),
+};
 
-function setup(ids: readonly string[] = ["rsvp", "guestbook"], lang: "ms" | "en" = "ms") {
+function setup(
+  ids: readonly string[] = ["rsvp", "guestbook"],
+  lang: "ms" | "en" = "ms",
+) {
   for (const id of ["details", "rsvp", "prayer", "guestbook"]) {
     const el = document.createElement("section");
     el.id = id;
@@ -55,26 +76,54 @@ describe("Navigation", () => {
     setup();
     const nav = screen.getByRole("navigation", { name: "Navigasi utama" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["#rsvp", "#guestbook"]);
-    expect(links.map((a) => a.textContent)).toEqual(["RSVP", "Ucapan"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "#main",
+      "#rsvp",
+      "#guestbook",
+    ]);
+    expect(links[0]?.getAttribute("aria-label")).toBe(
+      "Ke bahagian atas jemputan",
+    );
+    expect(links[0]?.querySelector("img")?.getAttribute("src")).toMatch(
+      /monogram\.png$/,
+    );
+    expect(links[0]?.querySelector("img")?.getAttribute("alt")).toBe("");
+    expect(links[0]?.querySelector("img")?.className).toContain("w-6 md:w-9");
+    expect(links.slice(1).map((a) => a.textContent)).toEqual([
+      "RSVP",
+      "Ucapan",
+    ]);
   });
 
   it("keeps the approved order of all four sections once they exist", () => {
     setup(["guestbook", "prayer", "rsvp", "details"]);
     const links = within(screen.getByRole("navigation")).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["#details", "#rsvp", "#prayer", "#guestbook"]);
-    expect(links.map((a) => a.textContent)).toEqual(["Butiran", "RSVP", "Doa", "Ucapan"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "#main",
+      "#details",
+      "#rsvp",
+      "#prayer",
+      "#guestbook",
+    ]);
+    expect(links.slice(1).map((a) => a.textContent)).toEqual([
+      "Butiran",
+      "RSVP",
+      "Doa",
+      "Ucapan",
+    ]);
   });
 
   it("follows the language", () => {
     setup(["details", "rsvp", "prayer", "guestbook"], "en");
-    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeTruthy();
-    expect(within(screen.getByRole("navigation")).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Details",
-      "RSVP",
-      "Prayer",
-      "Wishes",
-    ]);
+    expect(
+      screen.getByRole("navigation", { name: "Main navigation" }),
+    ).toBeTruthy();
+    expect(
+      within(screen.getByRole("navigation"))
+        .getAllByRole("link")
+        .slice(1)
+        .map((a) => a.textContent),
+    ).toEqual(["Details", "RSVP", "Prayer", "Wishes"]);
   });
 
   it("marks the section in view with aria-current, and only that one", () => {
@@ -84,20 +133,41 @@ describe("Navigation", () => {
     const link = (name: string) => screen.getByRole("link", { name });
     expect(link("RSVP").getAttribute("aria-current")).toBeNull();
 
-    act(() => obs?.cb([{ isIntersecting: true, target: document.getElementById("rsvp")! }]));
+    act(() =>
+      obs?.cb([
+        { isIntersecting: true, target: document.getElementById("rsvp")! },
+      ]),
+    );
     expect(link("RSVP").getAttribute("aria-current")).toBe("true");
     expect(link("Ucapan").getAttribute("aria-current")).toBeNull();
 
-    act(() => obs?.cb([{ isIntersecting: true, target: document.getElementById("guestbook")! }]));
+    act(() =>
+      obs?.cb([
+        { isIntersecting: true, target: document.getElementById("guestbook")! },
+      ]),
+    );
     expect(link("RSVP").getAttribute("aria-current")).toBeNull();
     expect(link("Ucapan").getAttribute("aria-current")).toBe("true");
   });
 
   it("ignores sections that leave the viewport", () => {
     setup();
-    act(() => observers[0]?.cb([{ isIntersecting: true, target: document.getElementById("rsvp")! }]));
-    act(() => observers[0]?.cb([{ isIntersecting: false, target: document.getElementById("guestbook")! }]));
-    expect(screen.getByRole("link", { name: "RSVP" }).getAttribute("aria-current")).toBe("true");
+    act(() =>
+      observers[0]?.cb([
+        { isIntersecting: true, target: document.getElementById("rsvp")! },
+      ]),
+    );
+    act(() =>
+      observers[0]?.cb([
+        {
+          isIntersecting: false,
+          target: document.getElementById("guestbook")!,
+        },
+      ]),
+    );
+    expect(
+      screen.getByRole("link", { name: "RSVP" }).getAttribute("aria-current"),
+    ).toBe("true");
   });
 
   it("stops observing when it unmounts", () => {
@@ -109,7 +179,7 @@ describe("Navigation", () => {
   it("still renders where IntersectionObserver is missing", () => {
     vi.stubGlobal("IntersectionObserver", undefined);
     setup();
-    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.getAllByRole("link")).toHaveLength(3);
   });
 
   it("hides on phones while a text field has focus and returns afterwards", () => {
@@ -144,7 +214,9 @@ describe("Navigation", () => {
   it("holds the language switch and the music control", () => {
     setup();
     const nav = screen.getByRole("navigation");
-    fireEvent.click(within(nav).getByRole("button", { name: "Switch language to English" }));
+    fireEvent.click(
+      within(nav).getByRole("button", { name: "Switch language to English" }),
+    );
     expect(within(nav).getByRole("link", { name: "Wishes" })).toBeTruthy();
     expect(document.documentElement.lang).toBe("en");
 
@@ -154,7 +226,9 @@ describe("Navigation", () => {
 
   it("shows the music state in the label and the icon, not by colour alone", () => {
     const { rerender } = setup();
-    const slash = () => screen.getByRole("button", { name: /muzik/i }).querySelectorAll("path").length;
+    const slash = () =>
+      screen.getByRole("button", { name: /muzik/i }).querySelectorAll("path")
+        .length;
     expect(screen.getByRole("button", { name: "Mainkan muzik" })).toBeTruthy();
     const offPaths = slash();
 
@@ -170,6 +244,7 @@ describe("Navigation", () => {
 
   it("gives every icon an empty accessible name so only the label is read", () => {
     setup();
-    for (const svg of document.querySelectorAll("nav svg")) expect(svg.getAttribute("aria-hidden")).toBe("true");
+    for (const svg of document.querySelectorAll("nav svg"))
+      expect(svg.getAttribute("aria-hidden")).toBe("true");
   });
 });

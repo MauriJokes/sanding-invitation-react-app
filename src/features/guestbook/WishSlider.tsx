@@ -80,7 +80,7 @@ export function WishSlider({
   const [viewportRef, api] = useEmblaCarousel({
     align: "center",
     containScroll: false,
-    duration: 32,
+    duration: 20,
   });
 
   const [selected, setSelected] = useState(0);
