@@ -161,6 +161,8 @@ The cover follows §5a and the owner's botanical references. The plaque is slate
 
 The former standalone location section is now `#prayer`, between RSVP and the guestbook. Venue actions remain in Details. The prayer uses an ivory reading surface, a restrained double gold hairline frame and diamond divider, gold-ink heading and navy Cormorant body text. Centred, sentence-case paragraphs replace the reference's dense uppercase block for easier reading. There are no flowers or added animations.
 
+The prayer paragraphs use `clamp(1rem,3.4vw,1.1rem)` on mobile and `clamp(1.1rem,3.7vw,1.3rem)` from the `sm` breakpoint.
+
 The opening Bismillah and closing Aamiin are the owner's supplied calligraphy, trimmed to the artwork and imported from `src/assets/words/bismillah-trimmed.png` and `amin-trimmed.png` (the untrimmed originals stay alongside). On mobile the Bismillah is `w-[clamp(6rem,27vw,8.5rem)]` and the Aamiin `w-[clamp(7.5rem,36vw,11.5rem)]`; from the `sm` breakpoint they retain their original sizes of `clamp(8rem,38vw,12rem)` and `clamp(11rem,52vw,16rem)`. Both have `h-auto` and explicit `width`/`height`, so they scale with the viewport and cannot shift layout. The alt text is the `prayerOpening` / `prayerClosing` string. The Details greeting uses `salam-trimmed.png` the same way (`w-[clamp(15rem,70vw,24rem)]`).
 
 ## 6. Accessibility

@@ -43,6 +43,13 @@ describe("LocationSection (prayer for the couple)", () => {
     }
   });
 
+  it("uses smaller prayer text on mobile while retaining the larger-screen size", () => {
+    renderIt();
+    const text = screen.getByText(strings.ms.prayerBlessing).parentElement;
+    expect(text?.className).toContain("text-[clamp(1rem,3.4vw,1.1rem)]");
+    expect(text?.className).toContain("sm:text-[clamp(1.1rem,3.7vw,1.3rem)]");
+  });
+
   it("opens and closes with the owner's calligraphy, using the prayer words as alt text", () => {
     const { container } = renderIt();
     const images = Array.from(container.querySelectorAll("img"));

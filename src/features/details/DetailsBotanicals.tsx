@@ -72,7 +72,7 @@ const stems: readonly Stem[] = [
   // { side: "right", top: 54, size: 110, angle: -35, image: branch, root: 55 },
   // { side: "right", top: 57, size: 130, angle: -63 },
   // { side: "right", top: 62, size: 110, angle: -42 },
-  { side: "right", top: 67, size: 132, angle: -68 },
+  { side: "right", top: 62, size: 132, angle: -60 },
   { side: "right", top: 71, size: 110, angle: -50 },
   { side: "right", top: 76, size: 135, angle: -57 },
   { side: "right", top: 82, size: 108, angle: -70 },
@@ -93,7 +93,7 @@ const flowers: readonly { side: Side; top: number; angle: number }[] = [
   { side: "left", top: 4, angle: 0 },
   { side: "left", top: 79, angle: 0 },
   { side: "right", top: 26, angle: 0 },
-  { side: "right", top: 55.5, angle: 0 },
+  { side: "right", top: 60, angle: 0 },
 ];
 
 export function DetailsBotanicals() {

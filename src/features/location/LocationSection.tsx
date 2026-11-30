@@ -27,7 +27,7 @@ export function LocationSection() {
         >
           {t.prayerHeading}
         </h2>
-        <div className="mx-auto mt-7 grid max-w-[31rem] gap-5 text-[clamp(1.1rem,3.7vw,1.3rem)] leading-[1.75]">
+        <div className="mx-auto mt-7 grid max-w-[31rem] gap-5 text-[clamp(1rem,3.4vw,1.1rem)] leading-[1.75] sm:text-[clamp(1.1rem,3.7vw,1.3rem)]">
           <p>{t.prayerBlessing}</p>
           <p>{t.prayerUnion}</p>
           <p>{t.prayerGuidance}</p>
