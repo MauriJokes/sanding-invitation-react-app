@@ -91,7 +91,7 @@ export function DetailsSection() {
           height={141}
           className="mx-auto block h-auto w-[clamp(11rem,45vw,20rem)] max-w-full"
         />
-        <p className={`mt-5 ${body}`}>Ya Qadhi Al-Hajat</p>
+        <p className="mt-5 text-[1.25rem]">Ya Qadhi Al-Hajat</p>
         <Rule imageUrl={dividerGoldUrl} />
         <p className={body}>{t.detailsIntro}</p>
 

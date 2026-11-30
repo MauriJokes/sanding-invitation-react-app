@@ -30,7 +30,7 @@ describe("social previews", () => {
       expect(metadata(page, "og:title")).toBe("Walimatul Urus Izyan & Adam");
       expect(metadata(page, "og:description")).toContain("28 Disember 2026");
       expect(metadata(page, "og:image")).toBe(
-        `${origin}/og-jemputan-majlis.jpg`,
+        `${origin}/og-jemputan-majlis-centered.jpg`,
       );
       expect(metadata(page, "og:image:type")).toBe("image/jpeg");
       expect(metadata(page, "og:image:width")).toBe("1200");
@@ -61,7 +61,10 @@ describe("social previews", () => {
 
   it("ships a JPEG invitation preview", () => {
     const image = readFileSync(
-      new NodeURL("../../public/og-jemputan-majlis.jpg", import.meta.url),
+      new NodeURL(
+        "../../public/og-jemputan-majlis-centered.jpg",
+        import.meta.url,
+      ),
     );
     expect(image.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
     expect(image.length).toBeLessThan(1_000_000);
