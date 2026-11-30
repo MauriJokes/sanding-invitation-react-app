@@ -133,8 +133,9 @@ describe("normalizePhoneNumber", () => {
 });
 
 describe("rsvpConfigRequestSchema", () => {
-  it("accepts an empty object or an invite and strips anything else", () => {
+  it("accepts an empty object, an invite or the public family-link selector", () => {
     expect(rsvpConfigRequestSchema.parse({})).toEqual({});
     expect(rsvpConfigRequestSchema.parse({ invite: "abc", guestType: "internal" })).toEqual({ invite: "abc" });
+    expect(rsvpConfigRequestSchema.parse({ familyLink: true })).toEqual({ familyLink: true });
   });
 });

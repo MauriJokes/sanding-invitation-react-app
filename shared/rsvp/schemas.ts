@@ -46,10 +46,12 @@ export const rsvpRequestSchema = z.object({
   status: z.enum(RSVP_STATUSES),
   attendeeCount: z.number().int().min(0).max(100),
   invite: z.string().max(INVITE_MAX_LENGTH).optional(),
+  familyLink: z.boolean().optional(),
 });
 export type RsvpRequest = z.infer<typeof rsvpRequestSchema>;
 
 export const rsvpConfigRequestSchema = z.object({
   invite: z.string().max(INVITE_MAX_LENGTH).optional(),
+  familyLink: z.boolean().optional(),
 });
 export type RsvpConfigRequest = z.infer<typeof rsvpConfigRequestSchema>;

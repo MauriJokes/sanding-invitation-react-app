@@ -21,9 +21,9 @@
 
 ## 3. RSVP
 
-- [ ] The clean link allows up to 2 attendees; `?invite=<valid code>` allows up to 10.
+- [ ] The clean link allows up to 2 attendees; `?invite=<valid code>` and `/family` allow up to 10.
 - [ ] A wrong or rotated invite applies the external (2 pax) limit and does not reveal that it was invalid.
-- [ ] The server rejects over-limit counts based on the verified invite, regardless of UI or `localStorage` state.
+- [ ] The server rejects over-limit counts for the selected public link mode, regardless of UI state; `/family` intentionally makes the 10-pax mode public.
 - [ ] The invite is saved in `localStorage` for internal guests, removed from the address bar, and reused on later visits.
 - [ ] The derived `guestType` is stored with the RSVP and appears in the Google Sheet; the invite code never does.
 

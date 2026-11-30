@@ -53,9 +53,9 @@ The experience should feel intentional and personal rather than like a generic e
 - Submit a guestbook message (optionally anonymous).
 
 ### Guest / family representative
-- Open the public invitation website without a personalised link or login: external guests use the clean link; internal guests use the link with `?invite=<code>`.
+- Open the public invitation website without a personalised link or login: the clean link uses the 2-pax RSVP limit; `?invite=<code>` or `/family` shows the 10-pax limit.
 - Submit one RSVP on behalf of the family/group.
-- Enter the family/group name and total number of attendees, subject to their maximum (internal 10 pax with a valid invite, external 2 pax otherwise).
+- Enter the family/group name and total number of attendees, subject to the selected link's maximum (10 pax on `/family` or with a valid invite, otherwise 2 pax).
 - Receive a confirmation after the submission is saved.
 - Cannot edit an existing RSVP; duplicate submissions for the same family/group are ignored/rejected.
 
@@ -118,4 +118,4 @@ The project is successful when:
 
 ## 9. Assumptions
 
-See `OPEN_DECISIONS.md` for remaining content details. The website and RSVP form are public and non-personalised. No invitation tokens, private group lookup, or guest login are used. The only differentiation is one shared `invite` URL parameter, verified server-side, which raises the attendee maximum from 2 (external, default) to 10 (internal).
+See `OPEN_DECISIONS.md` for remaining content details. The website and RSVP form are public and non-personalised. No invitation tokens, private group lookup, or guest login are used. The 10-pax limit is available through either a valid shared `invite` code or the intentionally public `/family` path; the latter is a convenience selector, not access control.

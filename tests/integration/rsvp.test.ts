@@ -23,6 +23,7 @@ describe("POST /api/rsvp/config", () => {
   it("returns 10 for a valid invite and 2 otherwise, in an identical shape", async () => {
     const cases = [
       [{ invite: TEST_INVITE }, 10],
+      [{ familyLink: true }, 10],
       [{}, 2],
       [{ invite: "wrong-wrong-wrong-wrong-1" }, 2],
       [{ invite: "" }, 2],
@@ -74,6 +75,12 @@ describe("POST /api/rsvp: accepted submissions", () => {
     expect(JSON.stringify(docs)).not.toContain(TEST_INVITE);
   });
 
+  it("accepts 10 attendees through the public family route", async () => {
+    const res = await postJson(rsvpRoute, family({ attendeeCount: 10, familyLink: true }));
+    expect(res.status).toBe(201);
+    expect((await rsvps())[0]?.guestType).toBe("internal");
+  });
+
   it("stores a declined RSVP explicitly with zero attendees", async () => {
     const res = await postJson(rsvpRoute, family({ status: "declined", attendeeCount: 0 }));
     expect(res.status).toBe(201);
@@ -92,6 +99,7 @@ describe("POST /api/rsvp: limits come from the server-verified invite", () => {
     ["clean link, 3 attendees", {}, 3],
     ["wrong invite, 3 attendees", { invite: "wrong-wrong-wrong-wrong-1" }, 3],
     ["rotated invite, 10 attendees", { invite: "an-older-invite-code-12345" }, 10],
+    ["family link, 11 attendees", { familyLink: true }, 11],
     ["valid invite, 11 attendees", { invite: TEST_INVITE }, 11],
     ["client-sent guestType internal, 5 attendees", { guestType: "internal" }, 5],
     ["client-sent maxAttendees 10, 5 attendees", { maxAttendees: 10 }, 5],

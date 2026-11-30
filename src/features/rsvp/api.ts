@@ -34,15 +34,16 @@ function parseSubmitted(data: unknown): RsvpSubmittedResponse | undefined {
   return { status, attendeeCount };
 }
 
-/** The invite travels in the body, never in a URL. */
+/** Invite codes travel in the body, never in a URL; /family uses its public selector instead. */
 export function fetchRsvpConfig(
   invite: string | undefined,
   signal?: AbortSignal,
+  familyLink = false,
 ): Promise<ApiResult<RsvpConfigResponse>> {
   return requestJson(
     "POST",
     "/api/rsvp/config",
-    invite ? { invite } : {},
+    familyLink ? { familyLink: true } : invite ? { invite } : {},
     parseConfig,
     signal,
   );
@@ -55,16 +56,23 @@ export interface RsvpPayload {
   attendeeCount: number;
   /** Only set when the server has already confirmed it. The client never sends a guest type or a limit. */
   invite: string | undefined;
+  /** Public route selector for /family; intentionally not an access-control secret. */
+  familyLink?: boolean;
 }
 
 export function submitRsvp(
   payload: RsvpPayload,
 ): Promise<ApiResult<RsvpSubmittedResponse>> {
-  const { invite, ...rest } = payload;
+  const { invite, familyLink, ...rest } = payload;
+  const body = familyLink
+    ? { ...rest, familyLink: true }
+    : invite
+      ? { ...rest, invite }
+      : rest;
   return requestJson(
     "POST",
     "/api/rsvp",
-    invite ? { ...rest, invite } : rest,
+    body,
     parseSubmitted,
   );
 }

@@ -49,8 +49,10 @@ describe("getRsvpConfig", () => {
     const internal = getRsvpConfig({ invite: INVITE }, deps);
     const none = getRsvpConfig({}, deps);
     const wrong = getRsvpConfig({ invite: "wrong-wrong-wrong-wrong-1" }, deps);
+    const familyLink = getRsvpConfig({ familyLink: true }, deps);
     expect(internal).toEqual({ maxAttendees: 10, rsvpOpen: true });
     expect(none).toEqual({ maxAttendees: 2, rsvpOpen: true });
+    expect(familyLink).toEqual(internal);
     expect(wrong).toEqual(none);
     expect(Object.keys(wrong)).toEqual(Object.keys(internal));
   });
@@ -80,6 +82,18 @@ describe("submitRsvp: attendee limits", () => {
       expect([error.status, error.code, error.fields]).toEqual([400, "ATTENDEE_LIMIT_EXCEEDED", ["attendeeCount"]]);
       expect(repo.docs).toHaveLength(0);
     }
+  });
+
+  it("accepts 10 attendees and stores internal guest type for the public family-link selector", async () => {
+    const repo = new FakeRepo();
+    await expect(submit(repo, { familyLink: true, attendeeCount: 10 })).resolves.toEqual({
+      status: "attending",
+      attendeeCount: 10,
+    });
+    expect(repo.docs[0]?.guestType).toBe("internal");
+
+    const overLimit = await appError(submit(new FakeRepo(), { familyLink: true, attendeeCount: 11 }));
+    expect(overLimit.message).toBe("The maximum is 10 attendees.");
   });
 
   it("states only the applicable maximum and never the other guest type's", async () => {

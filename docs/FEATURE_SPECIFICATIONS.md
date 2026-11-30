@@ -26,12 +26,12 @@ Allow one representative to submit an RSVP for the entire family/group through t
 
 ### Requirements
 - The RSVP form is publicly accessible; no login, invitation token, personalised link, or group lookup is required.
-- Two audiences share one site. External guests open the clean URL (max 2 pax). Internal guests open the URL with `?invite=<code>` (max 10 pax). The code is one shared secret held in `INTERNAL_INVITE_CODE`.
+- Two audiences share one site. The clean URL uses the external limit (max 2 pax). The established shared-invite URL `?invite=<code>` and the public `/family` path both show the internal limit (max 10 pax). The invite code remains in `INTERNAL_INVITE_CODE`.
 - The client reads `invite` from the URL, saves it to `localStorage` (internal guests only), removes it from the address bar with `history.replaceState`, and reuses the stored value on later visits. If the server rejects a stored value, the client clears it and falls back to external.
-- `POST /api/rsvp/config` (see API contract) returns the maximum for the supplied invite so the form can show the correct limit. A wrong or missing invite silently yields the external limit.
-- `POST /api/rsvp` receives the invite; the server verifies it, derives `guestType`, and never accepts a client-supplied `guestType` or limit.
+- `POST /api/rsvp/config` (see API contract) returns the maximum for the supplied invite or public family-link selector so the form can show the correct limit. A wrong or missing invite on the clean URL silently yields the external limit.
+- `POST /api/rsvp` receives either the invite or the public family-link selector; the server verifies invite codes and derives `guestType`, while the family-link selector intentionally makes the 10-pax limit public. It never accepts a client-supplied `guestType` or numeric limit.
 - Collect the family/group name, a contact phone number (a Brunei +673 or Malaysia +60 number chosen with a flag dropdown, Brunei by default, followed by the national number, e.g. `812 3456`; owner decision D-36) and the total number of attendees.
-- Configure a maximum attendee count per guest type (`internal` = 10, `external` = 2) and enforce it in both the UI and server-side validation, derived from the server-verified invite.
+- Configure a maximum attendee count per guest type (`internal` = 10, `external` = 2) and enforce it in both the UI and server-side validation. A valid invite or the public `/family` path selects `internal`.
 - The form shows the applicable maximum and does not reveal the other guest type's limit.
 - Store the derived `guestType` on the RSVP; never store the invite code.
 - Accept one submission per canonical family/group identifier.
@@ -60,7 +60,7 @@ A public anonymous form cannot reliably identify a household if the submitter ch
 ### Acceptance criteria
 - A representative can submit the RSVP for the family/group in one form.
 - The total attendee count is stored accurately.
-- A clean-link RSVP cannot exceed 2 attendees and a valid-invite RSVP cannot exceed 10, in both UI and API.
+- A clean-link RSVP cannot exceed 2 attendees; a valid-invite RSVP or `/family` RSVP cannot exceed 10, in both UI and API.
 - The stored RSVP records its derived `guestType`.
 - Only one accepted RSVP exists for each canonical family/group.
 - A duplicate does not overwrite the original response.

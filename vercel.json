@@ -1,4 +1,8 @@
 {
+  "rewrites": [
+    { "source": "/family", "destination": "/" },
+    { "source": "/family/", "destination": "/" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

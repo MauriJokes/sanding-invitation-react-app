@@ -33,7 +33,7 @@ Must not contain:
 ### Vercel Functions
 Responsible for:
 - Input validation.
-- Invite-code verification (derives `guestType`).
+- Invite-code verification or the public `/family` selector (derives `guestType`).
 - RSVP eligibility and deadline enforcement.
 - MongoDB reads and writes.
 - Guestbook validation and retrieval.
@@ -140,7 +140,7 @@ Implementation conventions (M2):
 - `server/config/env.ts` validates configuration per feature group (database, Sheets, security) with Zod when the feature first needs it. Errors list variable names only.
 - `GET /api/health` returns `{ status, rsvpOpen }` and reads no secrets.
 - `server/http/route.ts` (`jsonPostRoute`) is the shared pipeline for public JSON POST routes (method, bounded body, Zod, rate limit, handler, error mapping); see `API_CONTRACTS.md`. `api/rsvp/config.ts` and `api/rsvp/index.ts` are thin: they pick a schema, a rate-limit policy and call `server/rsvp/service.ts`.
-- RSVP rules live in `server/rsvp/` (`guest-type.ts` constant-time invite check that fails closed to external, `canonical.ts`, `repository.ts` insert-only with duplicate-key translation, `service.ts` deadline, limits and mapping). Services take a repository and `now` as arguments, so rules are unit-tested with a fake repository and the real database behaviour is integration-tested.
+- RSVP rules live in `server/rsvp/` (`guest-type.ts` constant-time invite check, `canonical.ts`, `repository.ts` insert-only with duplicate-key translation, `service.ts` deadline, limits and mapping). The public `/family` selector also selects the 10-pax mode by owner decision D-39; it is not access control. Services take a repository and `now` as arguments, so rules are unit-tested with a fake repository and the real database behaviour is integration-tested.
 
 Use the Vercel-supported function entry-point conventions for the selected project configuration. Confirm the current Vercel runtime and TypeScript conventions before implementation.
 

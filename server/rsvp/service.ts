@@ -26,7 +26,9 @@ export function getRsvpConfig(
   input: RsvpConfigRequest,
   deps: Pick<RsvpDeps, "inviteCode" | "now">,
 ): RsvpConfigResponse {
-  const guestType = deriveGuestType(input.invite, deps.inviteCode);
+  const guestType = input.familyLink
+    ? "internal"
+    : deriveGuestType(input.invite, deps.inviteCode);
   return { maxAttendees: MAX_ATTENDEES[guestType], rsvpOpen: isRsvpOpen(deps.now) };
 }
 
@@ -35,7 +37,9 @@ export async function submitRsvp(input: RsvpRequest, deps: RsvpDeps): Promise<Rs
     throw new AppError("RSVP_CLOSED", 409, "RSVP is now closed.");
   }
 
-  const guestType = deriveGuestType(input.invite, deps.inviteCode);
+  const guestType = input.familyLink
+    ? "internal"
+    : deriveGuestType(input.invite, deps.inviteCode);
   const max = MAX_ATTENDEES[guestType];
 
   if (input.status === "declined") {

@@ -18,7 +18,7 @@ interface FamilyGroupRSVP {
   phoneNumber: string; // E.164 (e.g. +6738123456), normalised server-side; never public, not used for duplicate detection
   status: RSVPStatus;
   attendeeCount: number; // attending: 1..max for guestType; declined: 0
-  guestType: GuestType; // derived server-side from the verified invite; "external" by default
+  guestType: GuestType; // selected server-side from a verified invite or the public /family route
   createdAt: Date;
   sheetStatus: SheetStatus; // "pending" until the Sheets append succeeds
   sheetSyncedAt?: Date;
@@ -32,7 +32,7 @@ Indexes:
 Rules:
 - Generate `canonicalGroupKey` on the server by trimming, collapsing whitespace, Unicode-normalising (NFKC) and case-folding the submitted name. Do not strip words such as "The" or "Family".
 - `attending` requires `1 <= attendeeCount <= MAX_ATTENDEES[guestType]`. `declined` requires `attendeeCount = 0`.
-- Derive `guestType` on the server by comparing the submitted `invite` with `INTERNAL_INVITE_CODE` in constant time; anything else is `external`. Do not store the invite code.
+- Derive `guestType` on the server from either a verified invite (`INTERNAL_INVITE_CODE`, constant-time comparison) or the public `familyLink` selector used by `/family`; otherwise it is `external`. The public selector is intentionally not an authorization mechanism. Do not store the invite code.
 - `guestType` does not affect uniqueness.
 - Do not expose existing RSVP details on duplicate detection.
 - Never update or overwrite an accepted RSVP through the public API. The only post-insert write is the server setting `sheetStatus`/`sheetSyncedAt`.

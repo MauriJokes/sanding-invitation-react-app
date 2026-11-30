@@ -18,7 +18,13 @@ import { usePageHidden } from "./lib/usePageHidden";
 /** Sections on the page; the bar links to these only. */
 const SECTIONS = ["details", "rsvp", "prayer", "guestbook"] as const;
 
-export function App({ invite }: { invite?: string }) {
+export function App({
+  invite,
+  familyLink = false,
+}: {
+  invite?: string;
+  familyLink?: boolean;
+}) {
   const { t, locale } = useI18n();
   const [intro, setIntro] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -70,7 +76,7 @@ export function App({ invite }: { invite?: string }) {
           <TileDivider offset={1} />
           <Countdown />
           <TileDivider offset={2} />
-          <RsvpSection invite={invite} />
+          <RsvpSection invite={invite} familyLink={familyLink} />
           <TileDivider offset={3} />
           <LocationSection />
           <TileDivider />

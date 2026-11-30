@@ -3,6 +3,7 @@ import {
   INVITE_STORAGE_KEY,
   clearInvite,
   consumeInviteFromUrl,
+  isFamilyLinkPath,
   isPlausibleInvite,
   readStoredInvite,
   storeInvite,
@@ -41,6 +42,16 @@ describe("consumeInviteFromUrl", () => {
     const b = browser(`https://site.test/?invite=${encodeURIComponent(value)}`);
     expect(consumeInviteFromUrl(b.location, b.history)).toBeUndefined();
     expect(b.replaced).toEqual(["/"]);
+  });
+});
+
+describe("isFamilyLinkPath", () => {
+  it.each(["/family", "/family/"])("recognises %s", (pathname) => {
+    expect(isFamilyLinkPath(pathname)).toBe(true);
+  });
+
+  it.each(["/", "/family/extra", "/Family"])("does not recognise %s", (pathname) => {
+    expect(isFamilyLinkPath(pathname)).toBe(false);
   });
 });
 

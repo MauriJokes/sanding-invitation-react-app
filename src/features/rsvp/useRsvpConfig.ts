@@ -10,15 +10,15 @@ export type RsvpConfigState =
       status: "ready";
       maxAttendees: number;
       rsvpOpen: boolean;
-      /** The invite, only when the server accepted it. Otherwise undefined and the clean-link limit applies. */
+      /** A code-based invite only when the server accepted it; familyLink is tracked separately. */
       invite: string | undefined;
     };
 
 /**
- * Asks the server which limit applies. The server is the only judge of the invite: an accepted one is
- * remembered for later visits, a rejected one is forgotten, and a wrong or stale one silently means "2".
+ * Asks the server which limit applies. Code-based links are still verified server-side; the public
+ * family route selects the 10-pax mode without a code.
  */
-export function useRsvpConfig(candidate: string | undefined): {
+export function useRsvpConfig(candidate: string | undefined, familyLink = false): {
   state: RsvpConfigState;
   /** `silent` keeps the current form on screen while the limit is refreshed. */
   reload: (options?: { silent?: boolean }) => void;
@@ -29,14 +29,14 @@ export function useRsvpConfig(candidate: string | undefined): {
   useEffect(() => {
     const controller = new AbortController();
     void (async () => {
-      const result = await fetchRsvpConfig(candidate, controller.signal);
+      const result = await fetchRsvpConfig(candidate, controller.signal, familyLink);
       if (controller.signal.aborted) return;
       if (!result.ok) {
         setState({ status: "error" });
         return;
       }
       const internal = result.data.maxAttendees > MAX_ATTENDEES.external;
-      if (candidate) {
+      if (candidate && !familyLink) {
         if (internal) storeInvite(candidate);
         else clearInvite();
       }
@@ -44,11 +44,11 @@ export function useRsvpConfig(candidate: string | undefined): {
         status: "ready",
         maxAttendees: result.data.maxAttendees,
         rsvpOpen: result.data.rsvpOpen,
-        invite: internal ? candidate : undefined,
+        invite: internal && !familyLink ? candidate : undefined,
       });
     })();
     return () => controller.abort();
-  }, [candidate, nonce]);
+  }, [candidate, familyLink, nonce]);
 
   const reload = useCallback((options?: { silent?: boolean }) => {
     if (!options?.silent) setState({ status: "loading" });
