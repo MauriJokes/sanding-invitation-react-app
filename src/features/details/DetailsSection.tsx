@@ -28,7 +28,7 @@ function Rule({
   return (
     <div
       aria-hidden="true"
-      className="mx-auto my-[1.4rem] flex max-w-[18rem] items-center justify-center gap-[0.9rem] before:h-px before:flex-1 before:bg-current after:h-px after:flex-1 after:bg-current"
+      className="mx-auto my-[1.0rem] flex max-w-[18rem] items-center justify-center gap-[0.9rem] before:h-px before:flex-1 before:bg-current after:h-px after:flex-1 after:bg-current"
     >
       <img
         src={imageUrl}

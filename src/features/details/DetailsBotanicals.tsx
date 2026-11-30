@@ -39,9 +39,10 @@ const stems: readonly Stem[] = [
   { side: "left", top: 75, size: 125, angle: 42 },
   { side: "left", top: 80, size: 125, angle: 62 },
   { side: "left", top: 84, size: 105, angle: 35, image: smallBranch, root: 20 },
-  { side: "left", top: 88, size: 115, angle: 55 },
-  { side: "left", top: 92, size: 125, angle: 73 },
-  { side: "left", top: 96, size: 115, angle: 69 },
+  // { side: "left", top: 88, size: 115, angle: 55 },
+  { side: "left", top: 90, size: 125, angle: 73 },
+  { side: "left", top: 93, size: 105, angle: 60, image: smallBranch, root: 20 },
+  { side: "left", top: 97, size: 115, angle: 70 },
   { side: "right", top: 5, size: 125, angle: -72 },
   { side: "right", top: 8, size: 120, angle: -58 },
   { side: "right", top: 13, size: 115, angle: -43 },
@@ -85,8 +86,8 @@ const stems: readonly Stem[] = [
     root: 20,
   },
   { side: "right", top: 89, size: 132, angle: -60 },
-  { side: "right", top: 93, size: 120, angle: -74 },
-  { side: "right", top: 98, size: 125, angle: -50 },
+  // { side: "right", top: 93, size: 120, angle: -74 },
+  { side: "right", top: 99, size: 125, angle: -50 },
 ];
 
 const flowers: readonly { side: Side; top: number; angle: number }[] = [
@@ -94,6 +95,7 @@ const flowers: readonly { side: Side; top: number; angle: number }[] = [
   { side: "left", top: 79, angle: 0 },
   { side: "right", top: 26, angle: 0 },
   { side: "right", top: 60, angle: 0 },
+  { side: "right", top: 87, angle: 0 },
 ];
 
 export function DetailsBotanicals() {
