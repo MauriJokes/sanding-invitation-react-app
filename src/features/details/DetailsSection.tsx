@@ -8,7 +8,7 @@ import { DetailsBotanicals } from "./DetailsBotanicals";
 import { useCopy } from "./useCopy";
 
 const eyebrow = "font-semibold uppercase tracking-[0.24em] text-gold-ink";
-const body = "text-[0.9rem]";
+const body = "text-[0.89rem]";
 const coupleName =
   "block font-couple max-md:relative max-md:left-1/2 max-md:w-[calc(100vw-1.5rem)] max-md:-translate-x-1/2 max-md:text-[length:clamp(1.05rem,4.5vw,1.4rem)] max-md:leading-[1.5] max-md:tracking-[-0.02em] max-md:bg-[linear-gradient(to_right,transparent,var(--color-ivory)_5%,var(--color-ivory)_95%,transparent)] md:text-[clamp(1.75rem,2.8vw,2.5rem)]";
 const nameLink = `${eyebrow} relative -top-1 text-navy italic`;
@@ -101,7 +101,7 @@ export function DetailsSection() {
           {family(groom)}
         </div>
 
-        <p className={`mx-auto my-8 max-w-[42rem] text-balance ${body}`}>
+        <p className={`mx-auto my-8 max-w-[42rem] ${body}`}>
           {t.detailsInvite}
         </p>
 

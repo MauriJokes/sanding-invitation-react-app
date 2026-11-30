@@ -35,9 +35,9 @@ The site plays one looping track from `public/audio/music.mp3`. It starts when a
 
 ## Link previews
 
-The production domain is `https://sanding-izyan-adam.vercel.app/`. The root and `/main` share the cover image and description, but have distinct Open Graph URLs so the 2-pax and 10-pax links remain distinct. The build generates the `/main` HTML from `index.html`; Vercel rewrites both `/main` and `/main/` to that page.
+The production domain is `https://sanding-izyan-adam.vercel.app/`. The root and `/main` share the invitation preview image and description, but have distinct Open Graph URLs so the 2-pax and 10-pax links remain distinct. The build generates the `/main` HTML from `index.html`; Vercel rewrites both `/main` and `/main/` to that page.
 
-If the cover changes, replace `public/og-cover-mobile.jpg` with a 1200×630 JPEG containing a current mobile-viewport capture of the cover, centred on a navy background so the complete mobile screen is visible. Update the metadata in `index.html` when event details or the production domain change, and update the domain in `scripts/social-preview.ts` and the project-architecture skill as well. After deploying, check both links in the intended messaging apps; their preview caches can retain old images or metadata. Search-engine `noindex` directives remain in place.
+The owner-approved preview in `public/og-jemputan-majlis.jpg` is a 1200×630 JPEG inspired by the hero, with “Jemputan Majlis” and the couple's names. Update the image and its alt text if the approved design changes, and use a new image filename to help avoid stale image caches. Update the metadata in `index.html` when event details or the production domain change, and update the domain in `scripts/social-preview.ts` and the project-architecture skill as well. After deploying, check both links in the intended messaging apps; their preview caches can retain old images or metadata. Search-engine `noindex` directives remain in place.
 
 ## If a secret is exposed
 
