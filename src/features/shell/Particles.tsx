@@ -15,9 +15,19 @@ export function Particles() {
         <div
           key={p.key}
           className="particle"
-          style={{ left: `${p.left}%`, animationDuration: `${p.fallSeconds}s`, animationDelay: `${p.fallDelay}s`, "--o": p.opacity } as ParticleStyle}
+          style={
+            {
+              left: `${p.left}%`,
+              animationDuration: `${p.fallSeconds}s`,
+              animationDelay: `${p.fallDelay}s`,
+              "--o": p.opacity,
+            } as ParticleStyle
+          }
         >
-          <i className={`particle-${p.kind}`} style={{ animationDuration: `${p.driftSeconds}s` }} />
+          <i
+            className={`particle-${p.kind}`}
+            style={{ animationDuration: `${p.driftSeconds}s` }}
+          />
         </div>
       ))}
     </div>

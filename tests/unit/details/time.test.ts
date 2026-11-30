@@ -1,15 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { EVENT } from "../../../shared/config/event";
-import { formatArrivalTime, formatEventDate, venueClock } from "../../../src/features/details/time";
+import {
+  formatArrivalTime,
+  formatEventDate,
+  venueClock,
+} from "../../../src/features/details/time";
 
 // Venue time is UTC+8 all year (no daylight saving), so 11:15 UTC is 19:15 in Brunei.
-const at = (hh: number, mm = 0) => new Date(Date.UTC(2026, 11, 28, hh - 8 + 24, mm));
+const at = (hh: number, mm = 0) =>
+  new Date(Date.UTC(2026, 11, 28, hh - 8 + 24, mm));
 
 describe("venueClock", () => {
   it("reads the clock in the venue timezone, whatever the machine's timezone is", () => {
-    expect(venueClock(new Date("2026-12-28T11:15:00Z"))).toEqual({ hour: 19, minute: 15 });
-    expect(venueClock(new Date("2026-12-28T19:15:00+08:00"))).toEqual({ hour: 19, minute: 15 });
-    expect(venueClock(new Date("2026-12-28T16:30:00Z"))).toEqual({ hour: 0, minute: 30 });
+    expect(venueClock(new Date("2026-12-28T11:15:00Z"))).toEqual({
+      hour: 19,
+      minute: 15,
+    });
+    expect(venueClock(new Date("2026-12-28T19:15:00+08:00"))).toEqual({
+      hour: 19,
+      minute: 15,
+    });
+    expect(venueClock(new Date("2026-12-28T16:30:00Z"))).toEqual({
+      hour: 0,
+      minute: 30,
+    });
   });
 });
 

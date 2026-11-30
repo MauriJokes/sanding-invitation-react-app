@@ -62,10 +62,5 @@ export function submitRsvp(
 ): Promise<ApiResult<RsvpSubmittedResponse>> {
   const { mainLink, ...rest } = payload;
   const body = mainLink ? { ...rest, mainLink: true } : rest;
-  return requestJson(
-    "POST",
-    "/api/rsvp",
-    body,
-    parseSubmitted,
-  );
+  return requestJson("POST", "/api/rsvp", body, parseSubmitted);
 }

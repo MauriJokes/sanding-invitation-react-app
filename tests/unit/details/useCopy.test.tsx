@@ -3,7 +3,8 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCopy } from "../../../src/features/details/useCopy";
 
-const setClipboard = (value: unknown) => Object.defineProperty(navigator, "clipboard", { configurable: true, value });
+const setClipboard = (value: unknown) =>
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value });
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -51,7 +52,9 @@ describe("useCopy", () => {
   });
 
   it("reports failed when the clipboard refuses", async () => {
-    setClipboard({ writeText: vi.fn().mockRejectedValue(new Error("NotAllowedError")) });
+    setClipboard({
+      writeText: vi.fn().mockRejectedValue(new Error("NotAllowedError")),
+    });
     const { result } = renderHook(() => useCopy("x"));
     await press(result.current.copy);
     expect(result.current.state).toBe("failed");

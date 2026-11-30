@@ -147,13 +147,23 @@ describe("Cover", () => {
   it("renders tile rosettes on both doors and pauses them when the page is hidden", () => {
     renderApp();
     const cover = screen.getByRole("region", { name: "Muka depan jemputan" });
-    expect(cover.querySelectorAll(".cover-door-left .ros").length).toBeGreaterThan(0);
-    expect(cover.querySelectorAll(".cover-door-right .ros").length).toBeGreaterThan(0);
+    expect(
+      cover.querySelectorAll(".cover-door-left .ros").length,
+    ).toBeGreaterThan(0);
+    expect(
+      cover.querySelectorAll(".cover-door-right .ros").length,
+    ).toBeGreaterThan(0);
     expect(cover.getAttribute("data-paused")).toBeNull();
-    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => true,
+    });
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
     expect(cover.getAttribute("data-paused")).toBe("true");
-    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => false,
+    });
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
     expect(cover.getAttribute("data-paused")).toBeNull();
   });

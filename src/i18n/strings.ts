@@ -210,9 +210,8 @@ export const strings: Record<Lang, Strings> = {
     guestbookLoading: "Memuatkan ucapan…",
     guestbookEmpty: "Belum ada ucapan. Jadilah yang pertama!",
     guestbookLoadFailed: "Ucapan tidak dapat dimuatkan.",
-    guestbookLead:
-      "Baca ucapan daripada keluarga dan sahabat, atau tinggalkan ucapan anda untuk kami.",
-    guestbookOpen: "Tinggalkan Ucapan",
+    guestbookLead: "Tinggalkan doa dan ucapan anda bersama kami.",
+    guestbookOpen: "Tulis Ucapan",
     guestbookDialogTitle: "Tinggalkan Ucapan Anda",
     guestbookClose: "Tutup",
     guestbookPrev: "Ucapan sebelumnya",
@@ -354,8 +353,7 @@ export const strings: Record<Lang, Strings> = {
     guestbookLoading: "Loading wishes…",
     guestbookEmpty: "No wishes yet. Be the first!",
     guestbookLoadFailed: "Wishes could not be loaded.",
-    guestbookLead:
-      "Read the wishes from family and friends, or leave a message of your own for us.",
+    guestbookLead: "Share your wishes and prayers with us.",
     guestbookOpen: "Leave a Wish",
     guestbookDialogTitle: "Leave Your Wishes",
     guestbookClose: "Close",

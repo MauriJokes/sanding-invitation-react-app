@@ -28,7 +28,9 @@ describe("social previews", () => {
     for (const page of [html, main]) {
       expect(metadata(page, "og:type")).toBe("website");
       expect(metadata(page, "og:title")).toBe("Walimatul Urus Izyan & Adam");
-      expect(metadata(page, "og:description")).toContain("28 Disember 2026");
+      expect(metadata(page, "og:description")).toBe(
+        "Tekan pautan untuk lihat jemputan",
+      );
       expect(metadata(page, "og:image")).toBe(
         `${origin}/og-jemputan-majlis-centered.jpg`,
       );

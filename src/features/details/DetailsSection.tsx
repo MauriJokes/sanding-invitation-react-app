@@ -21,13 +21,20 @@ const addressParts = EVENT.venueAddress
   .split(/(?<=,) /)
   .map((part, i, all) => (i < all.length - 1 ? `${part} ` : part));
 
-function Rule({ imageUrl }: { imageUrl: string }) {
+function Rule({
+  imageUrl,
+  rotated = false,
+}: Readonly<{ imageUrl: string; rotated?: boolean }>) {
   return (
     <div
       aria-hidden="true"
       className="mx-auto my-[1.4rem] flex max-w-[18rem] items-center justify-center gap-[0.9rem] before:h-px before:flex-1 before:bg-current after:h-px after:flex-1 after:bg-current"
     >
-      <img src={imageUrl} alt="" className="h-auto w-auto" />
+      <img
+        src={imageUrl}
+        alt=""
+        className={`h-auto w-auto ${rotated ? "rotate-180" : ""}`}
+      />
     </div>
   );
 }
@@ -47,7 +54,9 @@ export function DetailsSection() {
   const { t, lang } = useI18n();
   const itinerary = lang === "en" ? ITINERARY_EN : ITINERARY;
   const [bride, groom] = [HOST_GROUPS.slice(0, 2), HOST_GROUPS.slice(2)];
-  const { state, copy } = useCopy(`${EVENT.venueName}, ${EVENT.venueAddress}`);
+  const { state, copy } = useCopy(
+    `${EVENT.venueRoom}, ${EVENT.venueName}, ${EVENT.venueAddress}`,
+  );
   const message =
     state === "copied"
       ? t.locationCopied
@@ -123,7 +132,7 @@ export function DetailsSection() {
           </p>
         </div>
 
-        <Rule imageUrl={dividerBlueUrl} />
+        <Rule imageUrl={dividerBlueUrl} rotated />
 
         <dl className="mt-9 grid gap-8">
           <div>

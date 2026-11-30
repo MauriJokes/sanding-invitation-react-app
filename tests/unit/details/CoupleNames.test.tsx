@@ -20,8 +20,11 @@ it("groups each full name around its own lineage connector", () => {
   expect(groups[0]?.querySelectorAll("span")[2]?.textContent?.trim()).toBe(
     "Pengiran Haji Mohamad Jaludin",
   );
-  expect(Array.from(groups, (group) =>
-    group.querySelectorAll("span")[1]?.textContent,
-  )).toEqual(["Binti", "Bin"]);
+  expect(
+    Array.from(
+      groups,
+      (group) => group.querySelectorAll("span")[1]?.textContent,
+    ),
+  ).toEqual(["Binti", "Bin"]);
   expect(screen.getByText("dengan pilihan hatinya")).toBeTruthy();
 });

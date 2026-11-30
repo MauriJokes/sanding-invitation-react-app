@@ -5,7 +5,13 @@ import { fetchGuestbookPage } from "./api";
 export type GuestbookListState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; entries: PublicGuestbookEntry[]; nextCursor: string | null; loadingMore: boolean; moreFailed: boolean };
+  | {
+      status: "ready";
+      entries: PublicGuestbookEntry[];
+      nextCursor: string | null;
+      loadingMore: boolean;
+      moreFailed: boolean;
+    };
 
 /** The newest page, plus older pages on request. Public entries only; the server never sends anything else. */
 export function useGuestbookList() {
@@ -22,7 +28,13 @@ export function useGuestbookList() {
       if (controller.signal.aborted || mine !== generation.current) return;
       setState(
         result.ok
-          ? { status: "ready", entries: result.data.entries, nextCursor: result.data.nextCursor, loadingMore: false, moreFailed: false }
+          ? {
+              status: "ready",
+              entries: result.data.entries,
+              nextCursor: result.data.nextCursor,
+              loadingMore: false,
+              moreFailed: false,
+            }
           : { status: "error" },
       );
     })();
@@ -37,13 +49,21 @@ export function useGuestbookList() {
 
   const loadMore = useCallback(async (cursor: string) => {
     const mine = generation.current;
-    setState((s) => (s.status === "ready" ? { ...s, loadingMore: true, moreFailed: false } : s));
+    setState((s) =>
+      s.status === "ready" ? { ...s, loadingMore: true, moreFailed: false } : s,
+    );
     const result = await fetchGuestbookPage(cursor);
     if (mine !== generation.current) return;
     setState((s) => {
       if (s.status !== "ready") return s;
       return result.ok
-        ? { status: "ready", entries: [...s.entries, ...result.data.entries], nextCursor: result.data.nextCursor, loadingMore: false, moreFailed: false }
+        ? {
+            status: "ready",
+            entries: [...s.entries, ...result.data.entries],
+            nextCursor: result.data.nextCursor,
+            loadingMore: false,
+            moreFailed: false,
+          }
         : { ...s, loadingMore: false, moreFailed: true };
     });
   }, []);

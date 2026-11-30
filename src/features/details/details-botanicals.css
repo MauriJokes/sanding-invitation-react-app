@@ -78,6 +78,7 @@
 
 .details-flower {
   width: 190px;
+  animation-name: details-flower-breeze;
 }
 
 .details-flower--left {
@@ -105,6 +106,15 @@
   }
   to {
     transform: rotate(5deg);
+  }
+}
+
+@keyframes details-flower-breeze {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
   }
 }
 

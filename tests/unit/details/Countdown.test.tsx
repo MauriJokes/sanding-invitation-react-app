@@ -11,7 +11,10 @@ const renderIt = (lang: "ms" | "en" = "ms") =>
       <Countdown />
     </I18nProvider>,
   );
-const values = () => within(screen.getByRole("timer")).getAllByText(/^\d+$/).map((e) => e.textContent);
+const values = () =>
+  within(screen.getByRole("timer"))
+    .getAllByText(/^\d+$/)
+    .map((e) => e.textContent);
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -26,7 +29,8 @@ describe("Countdown", () => {
     renderIt();
     expect(values()).toEqual(["12", "03", "04", "05"]);
     const timer = screen.getByRole("timer");
-    for (const label of ["Hari", "Jam", "Minit", "Saat"]) expect(within(timer).getByText(label)).toBeTruthy();
+    for (const label of ["Hari", "Jam", "Minit", "Saat"])
+      expect(within(timer).getByText(label)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Menanti Hari" })).toBeTruthy();
   });
 
@@ -45,14 +49,18 @@ describe("Countdown", () => {
     renderIt();
     const timer = screen.getByRole("timer");
     expect(timer.getAttribute("aria-live")).toBe("off");
-    expect(timer.getAttribute("aria-label")).toBe("Kiraan detik ke Isnin, 28 Disember 2026, 7.15 malam");
+    expect(timer.getAttribute("aria-label")).toBe(
+      "Kiraan detik ke Isnin, 28 Disember 2026, 7.15 malam",
+    );
   });
 
   it("follows the language", () => {
     vi.setSystemTime(target - 86400_000);
     renderIt("en");
     expect(screen.getByRole("heading", { name: "Counting Down" })).toBeTruthy();
-    expect(screen.getByRole("timer").getAttribute("aria-label")).toBe("Countdown to Monday, 28 December 2026, 7:15 PM");
+    expect(screen.getByRole("timer").getAttribute("aria-label")).toBe(
+      "Countdown to Monday, 28 December 2026, 7:15 PM",
+    );
     expect(within(screen.getByRole("timer")).getByText("Days")).toBeTruthy();
   });
 
@@ -69,17 +77,23 @@ describe("Countdown", () => {
     vi.setSystemTime(Date.parse("2026-12-29T09:00:00+08:00"));
     renderIt();
     expect(screen.queryByRole("timer")).toBeNull();
-    expect(screen.getByText("Terima kasih kerana meraikan hari bahagia kami.")).toBeTruthy();
+    expect(
+      screen.getByText("Terima kasih kerana meraikan hari bahagia kami."),
+    ).toBeTruthy();
     cleanup();
     renderIt("en");
-    expect(screen.getByText("Thank you for celebrating our special day with us.")).toBeTruthy();
+    expect(
+      screen.getByText("Thank you for celebrating our special day with us."),
+    ).toBeTruthy();
   });
 
   it("keeps a heading for the section in every state", () => {
     for (const now of [target - 1000, target, target + 3 * 86400_000]) {
       vi.setSystemTime(now);
       const { unmount } = renderIt();
-      expect(screen.getByRole("heading", { level: 2, name: "Menanti Hari" })).toBeTruthy();
+      expect(
+        screen.getByRole("heading", { level: 2, name: "Menanti Hari" }),
+      ).toBeTruthy();
       unmount();
     }
   });

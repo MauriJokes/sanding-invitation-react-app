@@ -20,7 +20,7 @@ export function Countdown() {
           <h2 id={headingId} className="sr-only">
             {t.countdownHeading}
           </h2>
-          <p className="font-script text-balance text-[clamp(2.4rem,9vw,3.4rem)] leading-[1.15] text-gold-bright">
+          <p className="font-script text-gold-bright text-[clamp(2.4rem,9vw,3.4rem)] leading-[1.15] text-balance">
             {phase === "today" ? t.countdownToday : t.countdownAfter}
           </p>
         </div>
@@ -40,17 +40,27 @@ export function Countdown() {
   return (
     <section aria-labelledby={headingId} className="text-center">
       <div className="mx-auto w-full max-w-[42rem] px-6 py-[4.5rem]">
-        <h2 id={headingId} className="mb-6 mt-2 text-[clamp(1.9rem,6vw,2.6rem)] font-medium uppercase tracking-[0.12em]">
+        <h2
+          id={headingId}
+          className="mt-2 mb-6 text-[clamp(1.9rem,6vw,2.6rem)] font-medium tracking-[0.12em] uppercase"
+        >
           {t.countdownHeading}
         </h2>
         {/* Not a live region: announcing every second would drown out everything else. */}
-        <div role="timer" aria-live="off" aria-label={t.countdownLabel(when)} className="mx-auto mt-6 grid max-w-[30rem] grid-cols-4 gap-[0.4rem]">
+        <div
+          role="timer"
+          aria-live="off"
+          aria-label={t.countdownLabel(when)}
+          className="mx-auto mt-6 grid max-w-[30rem] grid-cols-4 gap-[0.4rem]"
+        >
           {units.map((u) => (
-            <div key={u.key} className="border-t border-gold pt-3">
-              <strong className="block text-[clamp(2.6rem,12vw,4rem)] font-medium leading-none tabular-nums lining-nums text-ivory">
+            <div key={u.key} className="border-gold border-t pt-3">
+              <strong className="text-ivory block text-[clamp(2.6rem,12vw,4rem)] leading-none font-medium lining-nums tabular-nums">
                 {pad2(u.value)}
               </strong>
-              <span className="mt-2 block text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-gold-bright">{u.label}</span>
+              <span className="text-gold-bright mt-2 block text-[0.8rem] font-semibold tracking-[0.2em] uppercase">
+                {u.label}
+              </span>
             </div>
           ))}
         </div>

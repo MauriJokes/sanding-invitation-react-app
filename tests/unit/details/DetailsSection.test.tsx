@@ -94,6 +94,19 @@ describe("owner-supplied copy", () => {
 });
 
 describe("DetailsSection", () => {
+  it("rotates only the lower blue floral divider", () => {
+    const { container } = renderIt();
+    const dividers = container.querySelectorAll<HTMLImageElement>(
+      'img[src*="divider-blue-flower-long"]',
+    );
+    expect(dividers).toHaveLength(2);
+    expect(
+      Array.from(dividers, (divider) =>
+        divider.classList.contains("rotate-180"),
+      ),
+    ).toEqual([false, true]);
+  });
+
   it("adjusts the lineage labels vertically between the names", () => {
     renderIt();
     for (const label of ["Binti", "Bin"]) {
@@ -110,13 +123,24 @@ describe("DetailsSection", () => {
     const content = container.querySelector(".details-content");
     expect(layer?.getAttribute("aria-hidden")).toBe("true");
     expect(layer?.querySelectorAll(".details-stem").length).toBeGreaterThan(30);
-    expect(layer?.querySelectorAll(".details-flower")).toHaveLength(2);
+    expect(layer?.querySelectorAll(".details-flower")).toHaveLength(4);
     expect(
       Array.from(layer?.querySelectorAll("img") ?? []).every(
         (image) => image.alt === "",
       ),
     ).toBe(true);
     expect(content?.contains(layer ?? null)).toBe(false);
+  });
+
+  it("applies the configured angle to each flower", () => {
+    const { container } = renderIt();
+    const flowers = container.querySelectorAll<HTMLElement>(".details-flower");
+    expect(Array.from(flowers, (flower) => flower.style.transform)).toEqual([
+      "rotate(0deg)",
+      "rotate(0deg)",
+      "rotate(0deg)",
+      "rotate(0deg)",
+    ]);
   });
 
   it("is a labelled section with the id the navigation links to", () => {
@@ -130,8 +154,9 @@ describe("DetailsSection", () => {
 
   it("shows the couple's full names", () => {
     const { container } = renderIt();
-    const names = Array.from(container.querySelectorAll(".details-name-group"), (group) =>
-      group.textContent?.trim(),
+    const names = Array.from(
+      container.querySelectorAll(".details-name-group"),
+      (group) => group.textContent?.trim(),
     );
     expect(names).toEqual([
       "Dayangku Izyan Naqiyah Binti Pengiran Haji Mohamad Jaludin",
@@ -141,12 +166,16 @@ describe("DetailsSection", () => {
 
   it("uses the same responsive name styling for both people", () => {
     renderIt();
-    const brideName = screen.getByText("Pengiran Haji Mohamad Jaludin", { selector: ".font-couple" });
+    const brideName = screen.getByText("Pengiran Haji Mohamad Jaludin", {
+      selector: ".font-couple",
+    });
     expect(brideName.className).toContain("max-md:w-[calc(100vw-1.5rem)]");
-    expect(brideName.closest(".details-name-group")?.parentElement?.className).toContain(
-      "grid-cols-[minmax(0,1fr)]",
+    expect(
+      brideName.closest(".details-name-group")?.parentElement?.className,
+    ).toContain("grid-cols-[minmax(0,1fr)]");
+    expect(screen.getByText("Nik Joharris").className).toBe(
+      brideName.className,
     );
-    expect(screen.getByText("Nik Joharris").className).toBe(brideName.className);
   });
 
   it("shows the date (Gregorian and Islamic), the itinerary and the venue with room as a description list", () => {
@@ -241,13 +270,17 @@ describe("DetailsSection", () => {
     expect(
       container.querySelectorAll("iframe, object, embed, input").length,
     ).toBe(0);
-    const contentImages = Array.from(container.querySelectorAll<HTMLImageElement>(".details-content img"));
+    const contentImages = Array.from(
+      container.querySelectorAll<HTMLImageElement>(".details-content img"),
+    );
     expect(contentImages).toHaveLength(5);
     expect(contentImages.filter((image) => image.alt === "")).toHaveLength(4);
     expect(contentImages.filter((image) => image.alt !== "")).toHaveLength(1);
-    expect(contentImages.filter((image) => image.alt === "").every(
-      (image) => image.closest("[aria-hidden=true]"),
-    )).toBe(true);
+    expect(
+      contentImages
+        .filter((image) => image.alt === "")
+        .every((image) => image.closest("[aria-hidden=true]")),
+    ).toBe(true);
     const rails = container.querySelectorAll("li > [aria-hidden=true]");
     expect(rails).toHaveLength(ITINERARY.length);
     expect(
@@ -350,7 +383,7 @@ describe("DetailsSection", () => {
     expect(status.textContent).toBe("");
     await press(screen.getByRole("button", { name: strings.ms.locationCopy }));
     expect(writeText).toHaveBeenCalledExactlyOnceWith(
-      `${EVENT.venueName}, ${EVENT.venueAddress}`,
+      `${EVENT.venueRoom}, ${EVENT.venueName}, ${EVENT.venueAddress}`,
     );
     expect(status.textContent).toBe(strings.ms.locationCopied);
     act(() => void vi.advanceTimersByTime(2500));

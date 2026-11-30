@@ -19,15 +19,8 @@ export function LocationSection() {
           alt={t.prayerOpening}
           width={700}
           height={272}
-          className="mx-auto block h-auto w-[clamp(8rem,38vw,12rem)]"
+          className="mx-auto my-6 block h-auto w-[clamp(6rem,27vw,8.5rem)] sm:w-[clamp(8rem,38vw,12rem)]"
         />
-        <div
-          aria-hidden="true"
-          className="mx-auto my-6 flex max-w-[12rem] items-center before:h-px before:flex-1 before:bg-current after:h-px after:flex-1 after:bg-current"
-        >
-          {/* <span className="size-2 rotate-45 border border-current" /> */}
-          <img src={dividerBlueUrl} alt="" className="h-auto w-auto" />
-        </div>
         <h2
           id="prayer-heading"
           className="text-gold-ink text-[clamp(1.4rem,5.5vw,2rem)] font-medium tracking-[0.1em] text-balance uppercase"
@@ -44,8 +37,15 @@ export function LocationSection() {
           alt={t.prayerClosing}
           width={700}
           height={125}
-          className="mx-auto mt-9 block h-auto w-[clamp(11rem,52vw,16rem)]"
+          className="mx-auto mt-6 block h-auto w-[clamp(7.5rem,36vw,11.5rem)] sm:w-[clamp(11rem,52vw,16rem)]"
         />
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-8 flex max-w-[12rem] items-center before:h-px before:flex-1 before:bg-current after:h-px after:flex-1 after:bg-current"
+        >
+          {/* <span className="size-2 rotate-45 border border-current" /> */}
+          <img src={dividerBlueUrl} alt="" className="h-auto w-auto" />
+        </div>
       </div>
     </section>
   );

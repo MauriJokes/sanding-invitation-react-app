@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RsvpSection } from "../../../src/features/rsvp/RsvpSection";
@@ -23,26 +30,43 @@ const en = strings.en;
 const PHONE = "8123456";
 const PHONE_E164 = "+6738123456";
 
-const wrap = (node: ReactNode, lang: Lang = "ms") => <I18nProvider initialLang={lang}>{node}</I18nProvider>;
-const show = (mainLink = false, lang: Lang = "ms") => render(wrap(<RsvpSection mainLink={mainLink} />, lang));
+const wrap = (node: ReactNode, lang: Lang = "ms") => (
+  <I18nProvider initialLang={lang}>{node}</I18nProvider>
+);
+const show = (mainLink = false, lang: Lang = "ms") =>
+  render(wrap(<RsvpSection mainLink={mainLink} />, lang));
 
 /** A server whose RSVP endpoint answers with `rsvp`, and whose config behaves like the real one. */
-const server = (rsvp: Reply | ((call: Call, n: number) => Reply | Promise<Reply>)) =>
+const server = (
+  rsvp: Reply | ((call: Call, n: number) => Reply | Promise<Reply>),
+) =>
   mockFetch((call, index) =>
-    call.path === "/api/rsvp/config" ? serverConfig(call) : typeof rsvp === "function" ? rsvp(call, index) : rsvp,
+    call.path === "/api/rsvp/config"
+      ? serverConfig(call)
+      : typeof rsvp === "function"
+        ? rsvp(call, index)
+        : rsvp,
   );
 
 const nameInput = () => screen.getByLabelText<HTMLInputElement>(ms.familyLabel);
 const phoneInput = () => screen.getByLabelText<HTMLInputElement>(ms.phoneLabel);
-const sendButton = () => screen.getByRole("button", { name: (name) => [ms.send, ms.sending].includes(name) });
-const typeName = (value: string) => fireEvent.change(nameInput(), { target: { value } });
-const typePhone = (value: string) => fireEvent.change(phoneInput(), { target: { value } });
+const sendButton = () =>
+  screen.getByRole("button", {
+    name: (name) => [ms.send, ms.sending].includes(name),
+  });
+const typeName = (value: string) =>
+  fireEvent.change(nameInput(), { target: { value } });
+const typePhone = (value: string) =>
+  fireEvent.change(phoneInput(), { target: { value } });
 /** A complete, valid form: the name given and a phone number. */
 const fill = (name: string, phone = PHONE) => {
   typeName(name);
   typePhone(phone);
 };
-const countryButton = () => screen.getByRole("button", { name: (name) => name.startsWith(`${ms.phoneCountryLabel}:`) });
+const countryButton = () =>
+  screen.getByRole("button", {
+    name: (name) => name.startsWith(`${ms.phoneCountryLabel}:`),
+  });
 const chooseMalaysia = () => {
   fireEvent.click(countryButton());
   fireEvent.click(screen.getByRole("option", { name: "Malaysia +60" }));
@@ -153,7 +177,9 @@ describe("validation in the browser", () => {
     const input = nameInput();
     expect(input.getAttribute("aria-invalid")).toBe("true");
     const message = screen.getByText(ms.nameRequired(2));
-    expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(message.id);
+    expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(
+      message.id,
+    );
     expect(document.activeElement).toBe(input);
     expect(rsvpCalls(calls)).toHaveLength(0);
   });
@@ -195,7 +221,9 @@ describe("phone number", () => {
     const input = phoneInput();
     expect(input.getAttribute("aria-invalid")).toBe("true");
     const message = screen.getByText(ms.phoneRequired);
-    expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(message.id);
+    expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(
+      message.id,
+    );
     expect(document.activeElement).toBe(input);
     expect(nameInput().getAttribute("aria-invalid")).toBeNull();
     expect(rsvpCalls(calls)).toHaveLength(0);
@@ -215,16 +243,25 @@ describe("phone number", () => {
     show();
     await formReady();
     const trigger = countryButton();
-    expect(trigger.getAttribute("aria-label")).toBe(`${ms.phoneCountryLabel}: Brunei +673`);
+    expect(trigger.getAttribute("aria-label")).toBe(
+      `${ms.phoneCountryLabel}: Brunei +673`,
+    );
     expect(trigger.textContent).toContain("+673");
     expect(trigger.querySelector("img")).toBeTruthy();
     expect(phoneInput().placeholder).toBe(ms.phoneHint("812 3456"));
 
     fireEvent.click(trigger);
     const options = within(screen.getByRole("listbox")).getAllByRole("option");
-    expect(options.map((option) => option.getAttribute("aria-label"))).toEqual(["Brunei +673", "Malaysia +60"]);
-    expect(options.map((option) => option.getAttribute("aria-selected"))).toEqual(["true", "false"]);
-    expect(options.every((option) => option.querySelector("img[alt='']"))).toBe(true);
+    expect(options.map((option) => option.getAttribute("aria-label"))).toEqual([
+      "Brunei +673",
+      "Malaysia +60",
+    ]);
+    expect(
+      options.map((option) => option.getAttribute("aria-selected")),
+    ).toEqual(["true", "false"]);
+    expect(options.every((option) => option.querySelector("img[alt='']"))).toBe(
+      true,
+    );
   });
 
   it("changes the example number and clears the error when another country is chosen", async () => {
@@ -235,7 +272,9 @@ describe("phone number", () => {
     submit();
     expect(phoneInput().getAttribute("aria-invalid")).toBe("true");
     chooseMalaysia();
-    expect(countryButton().getAttribute("aria-label")).toBe(`${ms.phoneCountryLabel}: Malaysia +60`);
+    expect(countryButton().getAttribute("aria-label")).toBe(
+      `${ms.phoneCountryLabel}: Malaysia +60`,
+    );
     expect(phoneInput().placeholder).toBe(ms.phoneHint("12 345 6789"));
     expect(phoneInput().getAttribute("aria-invalid")).toBeNull();
     expect(screen.queryByRole("listbox")).toBeNull();
@@ -261,13 +300,16 @@ describe("phone number", () => {
     ["a plus sign", "+673 812 3456", "6738123456"],
     ["symbols and letters", "(812)-34.56abc", "8123456"],
     ["spaces", " 812 3456 ", "8123456"],
-  ])("accepts only digits: %s are dropped as they are typed", async (_name, typed, kept) => {
-    server(createdReply("attending", 1));
-    show();
-    await formReady();
-    typePhone(typed);
-    expect(phoneInput().value).toBe(kept);
-  });
+  ])(
+    "accepts only digits: %s are dropped as they are typed",
+    async (_name, typed, kept) => {
+      server(createdReply("attending", 1));
+      show();
+      await formReady();
+      typePhone(typed);
+      expect(phoneInput().value).toBe(kept);
+    },
+  );
 
   it("checks the name before the phone number", async () => {
     server(createdReply("attending", 1));
@@ -404,10 +446,14 @@ describe("confirmation", () => {
     fireEvent.click(plus());
     submit();
 
-    const heading = await screen.findByRole("heading", { name: ms.successTitle });
+    const heading = await screen.findByRole("heading", {
+      name: ms.successTitle,
+    });
     expect(document.activeElement).toBe(heading);
     expect(screen.getByText(ms.successAttending)).toBeTruthy();
-    const summary = within(screen.getByText(ms.summaryFamily).closest("dl") as HTMLElement);
+    const summary = within(
+      screen.getByText(ms.summaryFamily).closest("dl") as HTMLElement,
+    );
     expect(summary.getByText("The Ahmad Family")).toBeTruthy();
     expect(summary.getByText(PHONE_E164)).toBeTruthy();
     expect(summary.getByText(ms.statusAttending)).toBeTruthy();
@@ -428,7 +474,9 @@ describe("confirmation", () => {
     // The scroll happens in an effect after the confirmation renders, so wait for it rather than race it.
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "start" });
-    expect(scrollIntoView.mock.contexts[0]).toBe(document.getElementById("rsvp"));
+    expect(scrollIntoView.mock.contexts[0]).toBe(
+      document.getElementById("rsvp"),
+    );
   });
 
   it("renders guest-typed text as plain text, never as markup", async () => {
@@ -439,14 +487,18 @@ describe("confirmation", () => {
     submit();
     await screen.findByText(ms.successTitle);
     expect(document.querySelector("img")).toBeNull();
-    expect(screen.getByText("<img src=x onerror=alert(1)> Family")).toBeTruthy();
+    expect(
+      screen.getByText("<img src=x onerror=alert(1)> Family"),
+    ).toBeTruthy();
   });
 });
 
 describe("pending state", () => {
   it("sends one request for a double click and disables the button while waiting", async () => {
     let release: (reply: Reply) => void = () => undefined;
-    const calls = server(() => new Promise<Reply>((resolve) => (release = resolve)));
+    const calls = server(
+      () => new Promise<Reply>((resolve) => (release = resolve)),
+    );
     show();
     await formReady();
     fill("The Ahmad Family");
@@ -455,7 +507,9 @@ describe("pending state", () => {
     // Enter in a field submits the form without going through the (now disabled) button.
     fireEvent.submit(form);
     fireEvent.submit(form);
-    await waitFor(() => expect((sendButton() as HTMLButtonElement).disabled).toBe(true));
+    await waitFor(() =>
+      expect((sendButton() as HTMLButtonElement).disabled).toBe(true),
+    );
     expect(sendButton().textContent).toBe(ms.sending);
     expect(sendButton().getAttribute("aria-busy")).toBe("true");
     submit();
@@ -510,7 +564,8 @@ describe("server answers", () => {
   it("limit exceeded: refreshes the limit, shrinks the count and says so", async () => {
     let configAnswers = 0;
     const calls = mockFetch((call) => {
-      if (call.path === "/api/rsvp/config") return configReply(configAnswers++ === 0 ? 10 : 2);
+      if (call.path === "/api/rsvp/config")
+        return configReply(configAnswers++ === 0 ? 10 : 2);
       return errorReply(400, "ATTENDEE_LIMIT_EXCEEDED", ["attendeeCount"]);
     });
     show(true);
@@ -536,7 +591,11 @@ describe("server answers", () => {
 describe("retry after no answer", () => {
   it("explains a duplicate honestly when the same submission may already have gone through", async () => {
     let n = 0;
-    server(() => (n++ === 0 ? errorReply(503, "INTERNAL_ERROR") : errorReply(409, "RSVP_DUPLICATE")));
+    server(() =>
+      n++ === 0
+        ? errorReply(503, "INTERNAL_ERROR")
+        : errorReply(409, "RSVP_DUPLICATE"),
+    );
     show();
     await formReady();
     fill("The Ahmad Family");
@@ -548,7 +607,11 @@ describe("retry after no answer", () => {
 
   it("does not make that claim after the guest changed the family name", async () => {
     let n = 0;
-    server(() => (n++ === 0 ? errorReply(503, "INTERNAL_ERROR") : errorReply(409, "RSVP_DUPLICATE")));
+    server(() =>
+      n++ === 0
+        ? errorReply(503, "INTERNAL_ERROR")
+        : errorReply(409, "RSVP_DUPLICATE"),
+    );
     show();
     await formReady();
     fill("The Ahmad Family");
@@ -561,7 +624,11 @@ describe("retry after no answer", () => {
 
   it("also treats a dropped connection as 'not sent' and lets the guest retry successfully", async () => {
     let n = 0;
-    server(() => (n++ === 0 ? (new TypeError("Failed to fetch") as unknown as Reply) : createdReply("attending", 1)));
+    server(() =>
+      n++ === 0
+        ? (new TypeError("Failed to fetch") as unknown as Reply)
+        : createdReply("attending", 1),
+    );
     show();
     await formReady();
     fill("The Ahmad Family");
@@ -583,7 +650,9 @@ describe("closed and unreachable", () => {
 
   it("offers a retry when the form cannot be loaded, then shows the form", async () => {
     let n = 0;
-    const calls = mockFetch(() => (n++ === 0 ? new TypeError("offline") : configReply(2)));
+    const calls = mockFetch(() =>
+      n++ === 0 ? new TypeError("offline") : configReply(2),
+    );
     show();
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(alertText()).toBe(ms.configFailed);
@@ -603,7 +672,10 @@ describe("closed and unreachable", () => {
   });
 
   it("treats a malformed config response as unreachable, never as permission", async () => {
-    mockFetch(() => ({ status: 200, json: { data: { maxAttendees: "10", rsvpOpen: true }, error: null } }));
+    mockFetch(() => ({
+      status: 200,
+      json: { data: { maxAttendees: "10", rsvpOpen: true }, error: null },
+    }));
     show();
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.queryByLabelText(ms.familyLabel)).toBeNull();
@@ -638,7 +710,9 @@ describe("when the browser machine-translates the page", () => {
     fireEvent.click(screen.getByRole("radio", { name: ms.statusDeclined }));
     fill("Keluarga Lim");
     submit();
-    expect(await screen.findByRole("heading", { name: ms.successTitle })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: ms.successTitle }),
+    ).toBeTruthy();
   });
 });
 
@@ -650,10 +724,16 @@ describe("English", () => {
     expect(document.documentElement.lang).toBe("en");
     expect(screen.getByText(en.deadline("20 December 2026"))).toBeTruthy();
     expect(screen.getByText(en.max(2))).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(en.familyLabel), { target: { value: "The Ahmad Family" } });
-    fireEvent.change(screen.getByLabelText(en.phoneLabel), { target: { value: PHONE } });
+    fireEvent.change(screen.getByLabelText(en.familyLabel), {
+      target: { value: "The Ahmad Family" },
+    });
+    fireEvent.change(screen.getByLabelText(en.phoneLabel), {
+      target: { value: PHONE },
+    });
     fireEvent.click(screen.getByRole("button", { name: en.send }));
-    expect(await screen.findByRole("heading", { name: en.successTitle })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: en.successTitle }),
+    ).toBeTruthy();
     expect(screen.getByText(en.successAttending)).toBeTruthy();
   });
 });

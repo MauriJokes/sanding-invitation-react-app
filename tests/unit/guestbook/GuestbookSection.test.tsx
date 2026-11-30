@@ -121,6 +121,17 @@ afterEach(() => {
 });
 
 describe("the slider", () => {
+  it.each(["ms", "en"] as const)(
+    "shows the %s lead with responsive text sizing",
+    async (lang) => {
+      server(pageReply([]));
+      show(lang);
+      const lead = screen.getByText(strings[lang].guestbookLead);
+      expect(lead.className).toContain("text-[clamp(0.9375rem,4.7vw,1.25rem)]");
+      await screen.findByText(strings[lang].guestbookEmpty);
+    },
+  );
+
   it("shows a loading state, then the wishes newest first, each with its name and position", async () => {
     server(pageReply([wish(2), wish(1)]));
     show();
@@ -638,7 +649,7 @@ describe("English", () => {
     expect(
       await screen.findByRole("region", { name: en.guestbookListLabel }),
     ).toBeTruthy();
-    expect(screen.queryByText(en.guestbookLead)).toBeNull();
+    expect(screen.getByText(en.guestbookLead)).toBeTruthy();
     openForm("en");
     expect(
       screen.getByRole("heading", { name: en.guestbookDialogTitle }),

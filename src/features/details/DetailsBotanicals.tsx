@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
-import flower from "../../../design-assets/textures/navy-flower-gold-leaves.png";
-import fern from "../../../design-assets/textures/slender-leaf-branch.png";
-import branch from "../../../design-assets/textures/round-leaf-branch.png";
-import smallBranch from "../../../design-assets/textures/round-leaf-sprig.png";
+import flower from "../../assets/textures/navy-flower-gold-leaves.png";
+import fern from "../../assets/textures/slender-leaf-branch.png";
+import branch from "../../assets/textures/round-leaf-branch.png";
+import smallBranch from "../../assets/textures/round-leaf-sprig.png";
 import "./details-botanicals.css";
 
 type Side = "left" | "right";
@@ -32,7 +32,8 @@ const stems: readonly Stem[] = [
   // { side: "left", top: 52, size: 115, angle: 48 },
   // { side: "left", top: 54.5, size: 110, angle: -5, image: branch, root: 55 },
   // { side: "left", top: 58, size: 120, angle: 68 },
-  { side: "left", top: 63, size: 130, angle: 45 },
+  { side: "left", top: 61, size: 105, angle: 35, image: branch, root: 55 },
+  // { side: "left", top: 63, size: 130, angle: 45 },
   { side: "left", top: 66, size: 120, angle: 69 },
   { side: "left", top: 70, size: 130, angle: 55 },
   { side: "left", top: 75, size: 125, angle: 42 },
@@ -55,9 +56,9 @@ const stems: readonly Stem[] = [
   },
   { side: "right", top: 23, size: 125, angle: -74 },
   { side: "right", top: 28, size: 135, angle: -52 },
-  { side: "right", top: 33, size: 112, angle: -55 },
-  { side: "right", top: 36, size: 118, angle: -69 },
-  { side: "right", top: 39, size: 120, angle: -45 },
+  // { side: "right", top: 33, size: 112, angle: -55 },
+  { side: "right", top: 37, size: 118, angle: -69 },
+  { side: "right", top: 41, size: 120, angle: -45 },
   // {
   //   side: "right",
   //   top: 42,
@@ -70,9 +71,9 @@ const stems: readonly Stem[] = [
   // { side: "right", top: 49, size: 126, angle: -62 },
   // { side: "right", top: 54, size: 110, angle: -35, image: branch, root: 55 },
   // { side: "right", top: 57, size: 130, angle: -63 },
-  { side: "right", top: 62, size: 110, angle: -42 },
+  // { side: "right", top: 62, size: 110, angle: -42 },
   { side: "right", top: 67, size: 132, angle: -68 },
-  { side: "right", top: 72, size: 110, angle: -40 },
+  { side: "right", top: 71, size: 110, angle: -50 },
   { side: "right", top: 76, size: 135, angle: -57 },
   { side: "right", top: 82, size: 108, angle: -70 },
   {
@@ -88,9 +89,11 @@ const stems: readonly Stem[] = [
   { side: "right", top: 98, size: 125, angle: -50 },
 ];
 
-const flowers: readonly { side: Side; top: number }[] = [
-  { side: "left", top: 4 },
-  { side: "left", top: 79 },
+const flowers: readonly { side: Side; top: number; angle: number }[] = [
+  { side: "left", top: 4, angle: 0 },
+  { side: "left", top: 79, angle: 0 },
+  { side: "right", top: 26, angle: 0 },
+  { side: "right", top: 55.5, angle: 0 },
 ];
 
 export function DetailsBotanicals() {
@@ -113,15 +116,17 @@ export function DetailsBotanicals() {
           </div>
         );
       })}
-      {flowers.map(({ side, top }) => (
-        <div
-          key={`${side}-${top}`}
-          className={`details-flower details-flower--${side}`}
-          style={{ top: `${top}%` }}
-        >
-          <img src={flower} alt="" />
-        </div>
-      ))}
+      {flowers.map(({ side, top, angle }) => {
+        return (
+          <div
+            key={`${side}-${top}`}
+            className={`details-flower details-flower--${side}`}
+            style={{ top: `${top}%`, transform: `rotate(${angle}deg)` }}
+          >
+            <img src={flower} alt="" />
+          </div>
+        );
+      })}
     </div>
   );
 }

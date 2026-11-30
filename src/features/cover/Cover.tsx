@@ -5,9 +5,9 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import flower from "../../../design-assets/textures/navy-flower-gold-leaves.png";
-import fern from "../../../design-assets/textures/slender-leaf-branch.png";
-import branch from "../../../design-assets/textures/round-leaf-branch.png";
+import flower from "../../assets/textures/navy-flower-gold-leaves.png";
+import fern from "../../assets/textures/slender-leaf-branch.png";
+import branch from "../../assets/textures/round-leaf-branch.png";
 import { EVENT, VENUE_TIMEZONE } from "../../../shared/config/event";
 import { Monogram } from "../../components/Monogram";
 import { useI18n } from "../../i18n/I18nProvider";

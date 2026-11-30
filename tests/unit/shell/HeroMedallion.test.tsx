@@ -27,8 +27,8 @@ it("uses the supplied artwork in both corners with separate tassels", () => {
     expect(
       corner.querySelector(".hero-medallion use")?.getAttribute("href"),
     ).toBe("#sanding-medallion");
-    expect(
-      corner.querySelector(".hero-tassel use")?.getAttribute("href"),
-    ).toBe("#sanding-tassel");
+    expect(corner.querySelector(".hero-tassel use")?.getAttribute("href")).toBe(
+      "#sanding-tassel",
+    );
   }
 });

@@ -9,7 +9,8 @@ export function venueClock(instant: Date): { hour: number; minute: number } {
     hourCycle: "h23",
     timeZone: VENUE_TIMEZONE,
   }).formatToParts(instant);
-  const value = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? "0");
+  const value = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value ?? "0");
   return { hour: value("hour"), minute: value("minute") };
 }
 
@@ -26,7 +27,9 @@ export function formatArrivalTime(instant: Date, lang: Lang): string {
   const { hour, minute } = venueClock(instant);
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   const mm = String(minute).padStart(2, "0");
-  return lang === "ms" ? `${hour12}.${mm} ${malayPeriod(hour)}` : `${hour12}:${mm} ${hour < 12 ? "AM" : "PM"}`;
+  return lang === "ms"
+    ? `${hour12}.${mm} ${malayPeriod(hour)}`
+    : `${hour12}:${mm} ${hour < 12 ? "AM" : "PM"}`;
 }
 
 /** Long event date in the venue timezone, e.g. "Isnin, 28 Disember 2026". */

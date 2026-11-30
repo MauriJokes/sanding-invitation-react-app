@@ -55,7 +55,9 @@ export function GuestbookSection() {
           <h2 id={headingId} className={`${headingClass} mb-4`}>
             {t.guestbookHeading}
           </h2>
-          {/* <p className="text-balance">{t.guestbookLead}</p> */}
+          <p className="-mx-2 text-[clamp(0.9375rem,4.7vw,1.25rem)] text-balance">
+            {t.guestbookLead}
+          </p>
           <button
             type="button"
             onClick={() => setDialogOpen(true)}

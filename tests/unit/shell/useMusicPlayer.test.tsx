@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, renderHook, screen, fireEvent } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  screen,
+  fireEvent,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MusicButton } from "../../../src/features/shell/MusicButton";
 import { useMusicPlayer } from "../../../src/features/music/useMusicPlayer";
@@ -22,7 +29,8 @@ class FakeAudio extends EventTarget {
   }
   play(): Promise<void> {
     this.playCalls++;
-    if (FakeAudio.playResult === "reject") return Promise.reject(new Error("NotAllowedError"));
+    if (FakeAudio.playResult === "reject")
+      return Promise.reject(new Error("NotAllowedError"));
     this.paused = false;
     this.dispatchEvent(new Event("play"));
     return Promise.resolve();
@@ -57,7 +65,10 @@ describe("useMusicPlayer", () => {
   it("does nothing until the first press: no element, no request, no autoplay", () => {
     const { result } = renderHook(() => useMusicPlayer());
     expect(FakeAudio.instances).toHaveLength(0);
-    expect(result.current).toMatchObject({ playing: false, unavailable: false });
+    expect(result.current).toMatchObject({
+      playing: false,
+      unavailable: false,
+    });
   });
 
   it("plays the configured track on the first press, looping, without preloading ahead of time", async () => {

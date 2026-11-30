@@ -1,6 +1,6 @@
 # Design System Brief
 
-**Status:** Direction A ("Navy Gate") **approved by the owner at the end of M1.** Rationale and evidence: `docs/DESIGN_PROPOSAL.md`. Approved Malay/English UI strings: `docs/UI_COPY.md`. Reusable SVG assets: `design-assets/textures/`. Fonts: `design-assets/fonts/`. The throwaway M1 prototype is archived at `design-assets/archive/m1-prototype/` (reference for porting the motion, not shipped).
+**Status:** Direction A ("Navy Gate") **approved by the owner at the end of M1.** Rationale and evidence: `docs/DESIGN_PROPOSAL.md`. Approved Malay/English UI strings: `docs/UI_COPY.md`. Botanical textures: `src/assets/textures/`. Fonts: `design-assets/fonts/`. The throwaway M1 prototype is archived at `design-assets/archive/m1-prototype/` (reference for porting the motion, not shipped).
 
 ## 1. Creative direction
 
@@ -96,7 +96,7 @@ Verified contrast ratios: ivory on navy 9.19; ivory on navy-deep 11.5; gold-brig
 | ------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | Tile (120 x 120 viewBox, tiled at 84 px)    | `design-assets/textures/tile.svg`    | Recreated by the agent from the moodboard palette; owner approved the feel                                                        |
 | Rosette (animated overlay, 72 x 72 viewBox) | `design-assets/textures/rosette.svg` | Same circle as the tile corner; rendered at 50.4 px centred on the 84 px grid points                                              |
-| Tassel                                      | `design-assets/textures/tassel.svg`  | Uses `currentColor`; gold on navy                                                                                                 |
+| Tassel                                      | `src/assets/textures/tassel.svg`  | Uses `currentColor`; gold on navy                                                                                                 |
 | Medallion                                   | `src/assets/motif/sanding-medallion.png` | Owner-supplied corner artwork, mirrored for the left corner |
 | Monogram                                    | `src/assets/monogram/monogram.png`   | Owner-supplied transparent gold artwork; decorative on the cover and a compact home link in navigation                            |
 
@@ -161,7 +161,7 @@ The cover follows §5a and the owner's botanical references. The plaque is slate
 
 The former standalone location section is now `#prayer`, between RSVP and the guestbook. Venue actions remain in Details. The prayer uses an ivory reading surface, a restrained double gold hairline frame and diamond divider, gold-ink heading and navy Cormorant body text. Centred, sentence-case paragraphs replace the reference's dense uppercase block for easier reading. There are no flowers or added animations.
 
-The opening Bismillah and closing Aamiin are the owner's supplied calligraphy, trimmed to the artwork and imported from `src/assets/words/bismillah-trimmed.png` and `amin-trimmed.png` (the untrimmed originals stay alongside). The Bismillah is `w-[clamp(8rem,38vw,12rem)]` and the Aamiin `w-[clamp(11rem,52vw,16rem)]`, both with `h-auto` and explicit `width`/`height`, so it scales with the viewport and cannot shift layout. The alt text is the `prayerOpening` / `prayerClosing` string. The Details greeting uses `salam-trimmed.png` the same way (`w-[clamp(15rem,70vw,24rem)]`).
+The opening Bismillah and closing Aamiin are the owner's supplied calligraphy, trimmed to the artwork and imported from `src/assets/words/bismillah-trimmed.png` and `amin-trimmed.png` (the untrimmed originals stay alongside). On mobile the Bismillah is `w-[clamp(6rem,27vw,8.5rem)]` and the Aamiin `w-[clamp(7.5rem,36vw,11.5rem)]`; from the `sm` breakpoint they retain their original sizes of `clamp(8rem,38vw,12rem)` and `clamp(11rem,52vw,16rem)`. Both have `h-auto` and explicit `width`/`height`, so they scale with the viewport and cannot shift layout. The alt text is the `prayerOpening` / `prayerClosing` string. The Details greeting uses `salam-trimmed.png` the same way (`w-[clamp(15rem,70vw,24rem)]`).
 
 ## 6. Accessibility
 
