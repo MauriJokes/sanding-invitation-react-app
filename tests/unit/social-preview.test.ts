@@ -29,7 +29,7 @@ describe("social previews", () => {
       expect(metadata(page, "og:type")).toBe("website");
       expect(metadata(page, "og:title")).toBe("Walimatul Urus Izyan & Adam");
       expect(metadata(page, "og:description")).toContain("28 Disember 2026");
-      expect(metadata(page, "og:image")).toBe(`${origin}/og-cover.jpg`);
+      expect(metadata(page, "og:image")).toBe(`${origin}/og-cover-mobile.jpg`);
       expect(metadata(page, "og:image:type")).toBe("image/jpeg");
       expect(metadata(page, "og:image:width")).toBe("1200");
       expect(metadata(page, "og:image:height")).toBe("630");
@@ -59,7 +59,7 @@ describe("social previews", () => {
 
   it("ships a JPEG cover image", () => {
     const image = readFileSync(
-      new NodeURL("../../public/og-cover.jpg", import.meta.url),
+      new NodeURL("../../public/og-cover-mobile.jpg", import.meta.url),
     );
     expect(image.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
     expect(image.length).toBeLessThan(1_000_000);

@@ -37,7 +37,7 @@ The site plays one looping track from `public/audio/music.mp3`. It starts when a
 
 The production domain is `https://sanding-izyan-adam.vercel.app/`. The root and `/main` share the cover image and description, but have distinct Open Graph URLs so the 2-pax and 10-pax links remain distinct. The build generates the `/main` HTML from `index.html`; Vercel rewrites both `/main` and `/main/` to that page.
 
-If the cover changes, replace `public/og-cover.jpg` with a current 1200×630 JPEG of the cover. Update the metadata in `index.html` when event details or the production domain change, and update the domain in `scripts/social-preview.ts` and the project-architecture skill as well. After deploying, check both links in the intended messaging apps; their preview caches can retain old images or metadata. Search-engine `noindex` directives remain in place.
+If the cover changes, replace `public/og-cover-mobile.jpg` with a 1200×630 JPEG containing a current mobile-viewport capture of the cover, centred on a navy background so the complete mobile screen is visible. Update the metadata in `index.html` when event details or the production domain change, and update the domain in `scripts/social-preview.ts` and the project-architecture skill as well. After deploying, check both links in the intended messaging apps; their preview caches can retain old images or metadata. Search-engine `noindex` directives remain in place.
 
 ## If a secret is exposed
 
