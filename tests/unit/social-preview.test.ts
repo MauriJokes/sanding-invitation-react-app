@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { URL as NodeURL } from "node:url";
+import { describe, expect, it } from "vitest";
+import { mainLinkHtml } from "../../scripts/social-preview";
+import vercelConfig from "../../vercel.json";
+
+const html = readFileSync(
+  new NodeURL("../../index.html", import.meta.url),
+  "utf8",
+);
+const origin = "https://sanding-izyan-adam.vercel.app";
+
+function metadata(page: string, property: string): string | null {
+  return (
+    new DOMParser()
+      .parseFromString(page, "text/html")
+      .querySelector(`meta[property="${property}"]`)
+      ?.getAttribute("content") ?? null
+  );
+}
+
+describe("social previews", () => {
+  it("provides complete, crawler-readable metadata for both RSVP links", () => {
+    const main = mainLinkHtml(html);
+    expect(metadata(html, "og:url")).toBe(`${origin}/`);
+    expect(metadata(main, "og:url")).toBe(`${origin}/main`);
+    for (const page of [html, main]) {
+      expect(metadata(page, "og:type")).toBe("website");
+      expect(metadata(page, "og:title")).toBe("Walimatul Urus Izyan & Adam");
+      expect(metadata(page, "og:description")).toContain("28 Disember 2026");
+      expect(metadata(page, "og:image")).toBe(`${origin}/og-cover.jpg`);
+      expect(metadata(page, "og:image:type")).toBe("image/jpeg");
+      expect(metadata(page, "og:image:width")).toBe("1200");
+      expect(metadata(page, "og:image:height")).toBe("630");
+      expect(metadata(page, "og:image:alt")).toBeTruthy();
+      expect(page).toContain(
+        'name="twitter:card" content="summary_large_image"',
+      );
+    }
+    expect(main.replace(`${origin}/main`, `${origin}/`)).toBe(html);
+  });
+
+  it("fails the build if the root URL is missing or duplicated", () => {
+    expect(() => mainLinkHtml("<html></html>")).toThrow();
+    expect(() => mainLinkHtml(html + html)).toThrow();
+  });
+
+  it("routes both main paths to the generated HTML", () => {
+    expect(vercelConfig.rewrites).toContainEqual({
+      source: "/main",
+      destination: "/main/index.html",
+    });
+    expect(vercelConfig.rewrites).toContainEqual({
+      source: "/main/",
+      destination: "/main/index.html",
+    });
+  });
+
+  it("ships a JPEG cover image", () => {
+    const image = readFileSync(
+      new NodeURL("../../public/og-cover.jpg", import.meta.url),
+    );
+    expect(image.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+    expect(image.length).toBeLessThan(1_000_000);
+  });
+});

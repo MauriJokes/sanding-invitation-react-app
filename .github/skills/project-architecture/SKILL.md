@@ -24,6 +24,10 @@ Keep the wedding application small, coherent, secure and maintainable. Follow th
 
 Never import server-only modules into browser code. Keep API handlers thin and domain rules in server-side services.
 
+## Production domain
+- Public invitation: `https://sanding-izyan-adam.vercel.app/`.
+- The public `/main` path selects the 10-pax RSVP limit; the root URL selects the 2-pax limit.
+
 ## Procedure
 1. Inspect the current repository and package scripts.
 2. Identify the smallest set of files and modules affected.

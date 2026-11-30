@@ -33,6 +33,12 @@ To remove a mistaken RSVP, delete its document in `rsvps` and its row in the `Fa
 
 The site plays one looping track from `public/audio/music.mp3`. It starts when a guest presses Buka (never on page load) and the music button in the bar stops and restarts it. To change it, replace that file (keep the name, MP3, ideally under 4 MB) and redeploy; browsers may keep the old one for up to a day. If the file is missing or cannot play, the button reads "Muzik tidak tersedia" and the rest of the page is unaffected. Make sure the track is one you own or have licensed (D-16).
 
+## Link previews
+
+The production domain is `https://sanding-izyan-adam.vercel.app/`. The root and `/main` share the cover image and description, but have distinct Open Graph URLs so the 2-pax and 10-pax links remain distinct. The build generates the `/main` HTML from `index.html`; Vercel rewrites both `/main` and `/main/` to that page.
+
+If the cover changes, replace `public/og-cover.jpg` with a current 1200×630 JPEG of the cover. Update the metadata in `index.html` when event details or the production domain change, and update the domain in `scripts/social-preview.ts` and the project-architecture skill as well. After deploying, check both links in the intended messaging apps; their preview caches can retain old images or metadata. Search-engine `noindex` directives remain in place.
+
 ## If a secret is exposed
 
 Rotate exposed credentials at the source, update them in Vercel (all environments) and `.env.local`, and redeploy: the MongoDB user's password in Atlas; the Google service-account key (create a new key, delete the old one); `RATE_LIMIT_SALT` (harmless to change, it only resets the rate-limit counters).
