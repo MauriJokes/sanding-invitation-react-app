@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/family", "destination": "/" },
-    { "source": "/family/", "destination": "/" }
+    { "source": "/main", "destination": "/" },
+    { "source": "/main/", "destination": "/" }
   ],
   "headers": [
     {

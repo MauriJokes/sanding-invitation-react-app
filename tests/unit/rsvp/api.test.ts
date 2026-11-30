@@ -24,7 +24,7 @@ describe("fetchRsvpConfig", () => {
   it("uses the public family-link selector instead of an invite code", async () => {
     const calls = mockFetch(() => configReply(10));
     await fetchRsvpConfig(undefined, undefined, true);
-    expect(calls[0]?.body).toEqual({ familyLink: true });
+    expect(calls[0]?.body).toEqual({ mainLink: true });
   });
 
   it("returns the validated config", async () => {
@@ -55,8 +55,8 @@ describe("submitRsvp", () => {
     expect(Object.keys(calls[0]?.body ?? {}).sort()).toEqual(["attendeeCount", "familyGroupName", "invite", "phoneNumber", "status"]);
     await submitRsvp({ ...base, invite: undefined });
     expect(Object.keys(calls[1]?.body ?? {}).sort()).toEqual(["attendeeCount", "familyGroupName", "phoneNumber", "status"]);
-    await submitRsvp({ ...base, invite: undefined, familyLink: true });
-    expect(calls[2]?.body).toEqual({ ...base, familyLink: true });
+    await submitRsvp({ ...base, invite: undefined, mainLink: true });
+    expect(calls[2]?.body).toEqual({ ...base, mainLink: true });
   });
 
   it("returns the confirmation", async () => {

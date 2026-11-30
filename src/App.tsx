@@ -20,10 +20,10 @@ const SECTIONS = ["details", "rsvp", "prayer", "guestbook"] as const;
 
 export function App({
   invite,
-  familyLink = false,
+  mainLink = false,
 }: {
   invite?: string;
-  familyLink?: boolean;
+  mainLink?: boolean;
 }) {
   const { t, locale } = useI18n();
   const [intro, setIntro] = useState(false);
@@ -76,7 +76,7 @@ export function App({
           <TileDivider offset={1} />
           <Countdown />
           <TileDivider offset={2} />
-          <RsvpSection invite={invite} familyLink={familyLink} />
+          <RsvpSection invite={invite} mainLink={mainLink} />
           <TileDivider offset={3} />
           <LocationSection />
           <TileDivider />

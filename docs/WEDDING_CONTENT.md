@@ -32,11 +32,11 @@ This is the single source of truth for the Sanding invitation page and its RSVP 
 - Attendee count: **One total number for the family/group**, not separate counts per event
 - RSVP deadline date: 2026-12-20 (**placeholder; owner to confirm with family**)
 - RSVP deadline time: 23:59 venue local time, open through 23:59:59 (**placeholder**)
-- Guest type: **external** (default, clean link) or **internal** (link with the `invite` parameter or public `/family` route)
+- Guest type: **external** (default, clean link) or **internal** (link with the `invite` parameter or public `/main` route)
 - Invite URL parameter: `invite`, whose value is one shared secret code (server env `INTERNAL_INVITE_CODE`; never commit the real value)
 - External family link: `https://<site-domain>/` (no parameter)
 - Internal family link: `https://<site-domain>/?invite=<INTERNAL_INVITE_CODE value>`
-- Public short family link: `https://<site-domain>/family` (10-pax limit; not access control)
+- Public short RSVP link: `https://<site-domain>/main` (10-pax limit; not access control)
 - Missing, wrong or expired `invite`: treated as external (the stricter limit)
 - Internal guests' browsers remember the invite value in `localStorage` so later visits without the parameter stay internal
 - Maximum attendees per internal family/group: 10 pax
@@ -70,7 +70,7 @@ The supplied opening line ("Dengan izin Allah S.W.T dan rahmatnya, kami:" / "By 
 - [ ] Venue address and map URL are tested.
 - [ ] RSVP deadline placeholder (2026-12-20 23:59) is replaced with the confirmed value.
 - [x] Maximum attendee count is agreed (internal 10 pax, external 2 pax).
-- [ ] `INTERNAL_INVITE_CODE` is generated (long, random) for code-based internal links; the `/family` link is public and grants the 10-pax limit to anyone who uses it.
+- [ ] `INTERNAL_INVITE_CODE` is generated (long, random) for code-based internal links; the `/main` link is public and grants the 10-pax limit to anyone who uses it.
 - [ ] RSVP form makes clear that the response covers the whole family/group (the owner removed the separate "Sanding only" note on 2026-11-16; the page presents only this one event).
 - [ ] The form collects one total attendee count, not per-event attendance.
-- [ ] The form shows the correct maximum (10 with a valid invite or `/family`, otherwise 2).
+- [ ] The form shows the correct maximum (10 with a valid invite or `/main`, otherwise 2).

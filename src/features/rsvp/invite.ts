@@ -5,8 +5,8 @@ const INVITE_PARAM = "invite";
 /** The server only issues URL-safe codes, so anything else cannot be valid and is never sent. */
 const INVITE_SHAPE = new RegExp(`^[A-Za-z0-9_-]{1,${INVITE_MAX_LENGTH}}$`);
 
-export const isFamilyLinkPath = (pathname: string): boolean =>
-  pathname === "/family" || pathname === "/family/";
+export const isMainLinkPath = (pathname: string): boolean =>
+  pathname === "/main" || pathname === "/main/";
 
 export const isPlausibleInvite = (value: unknown): value is string =>
   typeof value === "string" && INVITE_SHAPE.test(value);

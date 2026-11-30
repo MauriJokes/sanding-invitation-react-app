@@ -3,7 +3,7 @@ import {
   INVITE_STORAGE_KEY,
   clearInvite,
   consumeInviteFromUrl,
-  isFamilyLinkPath,
+  isMainLinkPath,
   isPlausibleInvite,
   readStoredInvite,
   storeInvite,
@@ -45,13 +45,13 @@ describe("consumeInviteFromUrl", () => {
   });
 });
 
-describe("isFamilyLinkPath", () => {
-  it.each(["/family", "/family/"])("recognises %s", (pathname) => {
-    expect(isFamilyLinkPath(pathname)).toBe(true);
+describe("isMainLinkPath", () => {
+  it.each(["/main", "/main/"])("recognises %s", (pathname) => {
+    expect(isMainLinkPath(pathname)).toBe(true);
   });
 
-  it.each(["/", "/family/extra", "/Family"])("does not recognise %s", (pathname) => {
-    expect(isFamilyLinkPath(pathname)).toBe(false);
+  it.each(["/", "/main/extra", "/Main"])("does not recognise %s", (pathname) => {
+    expect(isMainLinkPath(pathname)).toBe(false);
   });
 });
 

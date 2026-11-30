@@ -100,17 +100,17 @@ const stepButtonClass =
 
 /**
  * One public RSVP for the whole family/group, Walimatulurus only. `invite` is the candidate code from the
- * link or storage; `/family` is the public alternative for guests who should see the 10-person limit.
+ * link or storage; `/main` is the public alternative for guests who should see the 10-person limit.
  */
 export function RsvpSection({
   invite,
-  familyLink = false,
+  mainLink = false,
 }: {
   invite?: string;
-  familyLink?: boolean;
+  mainLink?: boolean;
 }) {
   const { t, locale } = useI18n();
-  const { state: config, reload } = useRsvpConfig(invite, familyLink);
+  const { state: config, reload } = useRsvpConfig(invite, mainLink);
 
   const [name, setName] = useState("");
   const [phoneCountry, setPhoneCountry] = useState<PhoneCountryCode>(
@@ -192,7 +192,7 @@ export function RsvpSection({
       status,
       attendeeCount: status === "declined" ? 0 : shownCount,
       invite: config.invite,
-      familyLink,
+      mainLink,
     };
     const attemptKey = JSON.stringify(payload);
 

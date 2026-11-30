@@ -39,7 +39,7 @@ This package gives an AI coding agent the product requirements, architecture bou
 
 This package is a specification and skills package, not a completed application. It intentionally does not contain application source code, live credentials, real guest data, or a populated Google Sheet.
 
-The website and RSVP form are public and non-personalised. RSVP is one insert-only submission per family/group, with one representative entering the total attendee count. There are no guest logins, personalised invitation links, or RSVP edit/update flows. The clean link uses a 2-pax limit. `?invite=<shared code>` and the public `/family` path use a 10-pax limit; `/family` is intentionally not access control.
+The website and RSVP form are public and non-personalised. RSVP is one insert-only submission per family/group, with one representative entering the total attendee count. There are no guest logins, personalised invitation links, or RSVP edit/update flows. The clean link uses a 2-pax limit. `?invite=<shared code>` and the public `/main` path use a 10-pax limit; `/main` is intentionally not access control.
 
 The Google Sheets integration is one-way write-through (no cron on Vercel Hobby): MongoDB is authoritative and Sheets is a reporting mirror. Do not allow spreadsheet edits to silently overwrite MongoDB.
 
