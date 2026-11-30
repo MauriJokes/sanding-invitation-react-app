@@ -25,7 +25,7 @@ Use the smallest useful test at each layer:
 ## Critical journeys
 1. Visitor opens the invitation.
 2. External guest submits an RSVP (max 2) and sees confirmation.
-3. Internal guest opens `?invite=<code>`, URL is stripped, submits an RSVP (max 10).
+3. Guest opens `/main` and submits an RSVP (max 10).
 4. Duplicate family/group submission is rejected neutrally.
 5. Declined RSVP is stored with 0 attendees.
 6. Sheets receives each submission once.
@@ -33,7 +33,7 @@ Use the smallest useful test at each layer:
 8. Guest submits an anonymous message; it is not shown.
 
 ## Security tests
-- Wrong/rotated invite yields the external limit with no validity leak.
+- Retired invite parameters never select the internal limit; `/main` selects 10 and the clean route selects 2.
 - Client-supplied limit or `guestType` is ignored.
 - Anonymous guestbook entries never appear in public responses.
 - RSVP deadline is enforced server-side.

@@ -26,14 +26,14 @@ Allow one representative to submit an RSVP for the entire family/group through t
 
 ### Requirements
 - The RSVP form is publicly accessible; no login, invitation token, personalised link, or group lookup is required.
-- Two audiences share one site. The clean URL uses the external limit (max 2 pax). The established shared-invite URL `?invite=<code>` and the public `/main` path both show the internal limit (max 10 pax). The invite code remains in `INTERNAL_INVITE_CODE`.
-- The client reads `invite` from the URL, saves it to `localStorage` (internal guests only), removes it from the address bar with `history.replaceState`, and reuses the stored value on later visits. If the server rejects a stored value, the client clears it and falls back to external.
-- `POST /api/rsvp/config` (see API contract) returns the maximum for the supplied invite or public `/main` selector so the form can show the correct limit. A wrong or missing invite on the clean URL silently yields the external limit.
-- `POST /api/rsvp` receives either the invite or the public `/main` selector; the server verifies invite codes and derives `guestType`, while the `/main` selector intentionally makes the 10-pax limit public. It never accepts a client-supplied `guestType` or numeric limit.
+- Two audiences share one site. The clean URL uses the external limit (max 2 pax); the public `/main` path selects the internal limit (max 10 pax).
+- The retired `invite` query parameter is ignored and removed from old URLs; it is not stored, sent to the API, or used to select a limit.
+- `POST /api/rsvp/config` (see API contract) returns the maximum for the public `/main` selector so the form can show the correct limit.
+- `POST /api/rsvp` receives the public `/main` selector; the server applies the 10-pax limit when it is true. This selector intentionally makes the 10-pax limit public. The server never accepts a client-supplied `guestType` or numeric limit.
 - Collect the family/group name, a contact phone number (a Brunei +673 or Malaysia +60 number chosen with a flag dropdown, Brunei by default, followed by the national number, e.g. `812 3456`; owner decision D-36) and the total number of attendees.
-- Configure a maximum attendee count per guest type (`internal` = 10, `external` = 2) and enforce it in both the UI and server-side validation. A valid invite or the public `/main` path selects `internal`.
+- Configure a maximum attendee count per guest type (`internal` = 10, `external` = 2) and enforce it in both the UI and server-side validation. The public `/main` path selects `internal`.
 - The form shows the applicable maximum and does not reveal the other guest type's limit.
-- Store the derived `guestType` on the RSVP; never store the invite code.
+- Store the selected `guestType` on the RSVP.
 - Accept one submission per canonical family/group identifier.
 - The first accepted submission is final. Do not provide edit, update, or overwrite functionality.
 - Detect duplicate submissions using a canonicalised family/group name and a database unique index. Do not reveal existing RSVP details when rejecting a duplicate.
@@ -48,9 +48,7 @@ A public anonymous form cannot reliably identify a household if the submitter ch
 - Missing or malformed family/group name.
 - Missing phone number, one that is not a valid Brunei or Malaysian number (including any other country code), with letters, with control or zero-width characters, longer than 20 characters or not a possible number (all rejected in the browser and again on the server).
 - Attendee count below one, above the maximum for the guest type, or not an integer.
-- Missing, malformed, wrong or rotated invite: treat as external; never fail open to the internal limit.
-- Invite removed, altered or cleared from `localStorage` between page load and submit; the server limit for what it verifies still applies.
-- Internal guest with a stale stored invite after rotation: fall back to external and clear storage.
+- A retired `invite` query parameter never grants the internal limit.
 - Duplicate family/group submission.
 - RSVP deadline passed.
 - Concurrent duplicate submissions.
@@ -60,7 +58,7 @@ A public anonymous form cannot reliably identify a household if the submitter ch
 ### Acceptance criteria
 - A representative can submit the RSVP for the family/group in one form.
 - The total attendee count is stored accurately.
-- A clean-link RSVP cannot exceed 2 attendees; a valid-invite RSVP or `/main` RSVP cannot exceed 10, in both UI and API.
+- A clean-link RSVP cannot exceed 2 attendees; a `/main` RSVP cannot exceed 10, in both UI and API.
 - The stored RSVP records its derived `guestType`.
 - Only one accepted RSVP exists for each canonical family/group.
 - A duplicate does not overwrite the original response.
@@ -161,7 +159,7 @@ Allow visitors to share wedding wishes and read previously submitted messages
 - Track `sheetStatus`; a failed append stays `pending`.
 - A manual `scripts/backfill-sheets.ts` appends pending rows without duplicating existing IDs.
 - Values are written with `RAW` so they cannot become formulas.
-- Never include the invite code, secrets or IP data.
+- Never include secrets or IP data.
 
 ### Acceptance criteria
 - A successful RSVP or guestbook entry is persisted even when Sheets is unavailable.

@@ -5,7 +5,6 @@ import { closeDb, getDb } from "../../server/db/client";
 import { COLLECTIONS } from "../../server/db/collections";
 import { ensureIndexes } from "../../server/db/indexes";
 
-export const TEST_INVITE = "k7Qm2-xV9pLr4TnB8wZc_Hd3";
 export const TEST_SALT = "integration-test-salt-0123456789abcdef";
 
 /**
@@ -34,7 +33,6 @@ export function useTestDatabase(): { db: () => Promise<Db> } {
     const { uri, database } = readConfig();
     vi.stubEnv("MONGODB_URI", uri);
     vi.stubEnv("MONGODB_DATABASE", database);
-    vi.stubEnv("INTERNAL_INVITE_CODE", TEST_INVITE);
     vi.stubEnv("RATE_LIMIT_SALT", TEST_SALT);
     await ensureIndexes(await getDb());
   });

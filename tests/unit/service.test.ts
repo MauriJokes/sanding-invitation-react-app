@@ -7,7 +7,6 @@ import { DuplicateRsvpError, type RsvpRepository } from "../../server/rsvp/repos
 import { getRsvpConfig, submitRsvp } from "../../server/rsvp/service";
 import { rsvpRequestSchema } from "../../shared/rsvp/schemas";
 
-const INVITE = "k7Qm2-xV9pLr4TnB8wZc_Hd3";
 const BEFORE_DEADLINE = new Date("2026-12-01T12:00:00+08:00");
 
 class FakeRepo implements RsvpRepository {
@@ -31,7 +30,7 @@ const input = (over: Record<string, unknown> = {}) =>
   });
 
 const submit = (repo: FakeRepo, over: Record<string, unknown> = {}, now = BEFORE_DEADLINE) =>
-  submitRsvp(input(over), { repo, inviteCode: INVITE, now });
+  submitRsvp(input(over), { repo, now });
 
 async function appError(promise: Promise<unknown>): Promise<AppError> {
   try {
@@ -44,36 +43,30 @@ async function appError(promise: Promise<unknown>): Promise<AppError> {
 }
 
 describe("getRsvpConfig", () => {
-  it("returns 10 for a valid invite and 2 for everything else, in the same shape", () => {
-    const deps = { inviteCode: INVITE, now: BEFORE_DEADLINE };
-    const internal = getRsvpConfig({ invite: INVITE }, deps);
+  it("returns 10 for the public /main selector and 2 otherwise, in the same shape", () => {
+    const deps = { now: BEFORE_DEADLINE };
     const none = getRsvpConfig({}, deps);
-    const wrong = getRsvpConfig({ invite: "wrong-wrong-wrong-wrong-1" }, deps);
     const mainLink = getRsvpConfig({ mainLink: true }, deps);
-    expect(internal).toEqual({ maxAttendees: 10, rsvpOpen: true });
     expect(none).toEqual({ maxAttendees: 2, rsvpOpen: true });
-    expect(mainLink).toEqual(internal);
-    expect(wrong).toEqual(none);
-    expect(Object.keys(wrong)).toEqual(Object.keys(internal));
+    expect(mainLink).toEqual({ maxAttendees: 10, rsvpOpen: true });
+    expect(Object.keys(none)).toEqual(Object.keys(mainLink));
   });
 
   it("reports when RSVP has closed", () => {
     const after = new Date(Date.parse(RSVP_DEADLINE) + 1);
-    expect(getRsvpConfig({}, { inviteCode: INVITE, now: after }).rsvpOpen).toBe(false);
+    expect(getRsvpConfig({}, { now: after }).rsvpOpen).toBe(false);
   });
 });
 
 describe("submitRsvp: attendee limits", () => {
   it.each([
-    ["external, clean link", undefined, 2, true],
-    ["external, clean link", undefined, 3, false],
-    ["external, wrong invite", "wrong-wrong-wrong-wrong-1", 3, false],
-    ["external, rotated invite", "an-older-invite-code-12345", 10, false],
-    ["internal, valid invite", INVITE, 10, true],
-    ["internal, valid invite", INVITE, 11, false],
-  ])("%s with %i attendees", async (_name, invite, count, accepted) => {
+    ["external, clean link", false, 2, true],
+    ["external, clean link", false, 3, false],
+    ["internal, /main link", true, 10, true],
+    ["internal, /main link", true, 11, false],
+  ])("%s with %i attendees", async (_name, mainLink, count, accepted) => {
     const repo = new FakeRepo();
-    const run = submit(repo, { invite, attendeeCount: count });
+    const run = submit(repo, { mainLink, attendeeCount: count });
     if (accepted) {
       await expect(run).resolves.toEqual({ status: "attending", attendeeCount: count });
       expect(repo.docs).toHaveLength(1);
@@ -100,7 +93,7 @@ describe("submitRsvp: attendee limits", () => {
     const external = await appError(submit(new FakeRepo(), { attendeeCount: 3 }));
     expect(external.message).toBe("The maximum is 2 attendees.");
     expect(external.message).not.toContain("10");
-    const internal = await appError(submit(new FakeRepo(), { invite: INVITE, attendeeCount: 11 }));
+    const internal = await appError(submit(new FakeRepo(), { mainLink: true, attendeeCount: 11 }));
     expect(internal.message).toBe("The maximum is 10 attendees.");
   });
 
@@ -122,9 +115,9 @@ describe("submitRsvp: attendee limits", () => {
 });
 
 describe("submitRsvp: stored document", () => {
-  it("stores the derived guest type, canonical key and pending sheet status, and never the invite", async () => {
+  it("stores the selected guest type, canonical key and pending sheet status", async () => {
     const repo = new FakeRepo();
-    await submit(repo, { invite: INVITE, attendeeCount: 6, familyGroupName: "  the  AHMAD family " });
+    await submit(repo, { mainLink: true, attendeeCount: 6, familyGroupName: "  the  AHMAD family " });
     const doc = repo.docs[0];
     expect(doc).toEqual({
       familyGroupName: "the AHMAD family",
@@ -136,10 +129,9 @@ describe("submitRsvp: stored document", () => {
       createdAt: BEFORE_DEADLINE,
       sheetStatus: "pending",
     });
-    expect(JSON.stringify(doc)).not.toContain(INVITE);
   });
 
-  it("derives external for a missing invite", async () => {
+  it("selects external for a clean link", async () => {
     const repo = new FakeRepo();
     await submit(repo);
     expect(repo.docs[0]?.guestType).toBe("external");
@@ -176,13 +168,13 @@ describe("submitRsvp: duplicates", () => {
   it("does not treat a different guest type as a different family", async () => {
     const repo = new FakeRepo();
     await submit(repo);
-    const error = await appError(submit(repo, { invite: INVITE }));
+    const error = await appError(submit(repo, { mainLink: true }));
     expect(error.code).toBe("RSVP_DUPLICATE");
   });
 
   it("lets unexpected repository errors propagate (they become a generic 500 at the route)", async () => {
     const broken: RsvpRepository = { insert: () => Promise.reject(new Error("connection refused: mongodb://secret")) };
-    await expect(submitRsvp(input(), { repo: broken, inviteCode: INVITE, now: BEFORE_DEADLINE })).rejects.toThrow(
+    await expect(submitRsvp(input(), { repo: broken, now: BEFORE_DEADLINE })).rejects.toThrow(
       "connection refused",
     );
   });

@@ -32,8 +32,14 @@ describe("rsvpRequestSchema", () => {
     expect(rsvpRequestSchema.safeParse({ ...valid, status: "declined", attendeeCount: 0 }).success).toBe(true);
   });
 
-  it("ignores a client-sent guestType or limit instead of trusting it", () => {
-    const parsed = rsvpRequestSchema.parse({ ...valid, guestType: "internal", maxAttendees: 10 });
+  it("ignores retired invite and client-sent guestType or limit fields", () => {
+    const parsed = rsvpRequestSchema.parse({
+      ...valid,
+      invite: "old-code-no-longer-used",
+      guestType: "internal",
+      maxAttendees: 10,
+    });
+    expect(parsed).not.toHaveProperty("invite");
     expect(parsed).not.toHaveProperty("guestType");
     expect(parsed).not.toHaveProperty("maxAttendees");
   });
@@ -52,7 +58,6 @@ describe("rsvpRequestSchema", () => {
     ["negative count", { attendeeCount: -1 }],
     ["string count", { attendeeCount: "2" }],
     ["absurd count", { attendeeCount: 1_000_000 }],
-    ["non-string invite", { invite: 123 }],
     ["empty phone number", { phoneNumber: "" }],
     ["phone number without a country code", { phoneNumber: "8123456" }],
     ["phone number with letters", { phoneNumber: "+673 abc 3456" }],
@@ -62,7 +67,6 @@ describe("rsvpRequestSchema", () => {
     ["impossible phone number", { phoneNumber: "+673 1" }],
     ["Singapore phone number", { phoneNumber: "+65 6123 4567" }],
     ["US phone number", { phoneNumber: "+1 202 555 0100" }],
-    ["over-long invite", { invite: "x".repeat(129) }],
   ])("rejects %s", (_name, patch) => {
     expect(rsvpRequestSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
   });
@@ -133,9 +137,9 @@ describe("normalizePhoneNumber", () => {
 });
 
 describe("rsvpConfigRequestSchema", () => {
-  it("accepts an empty object, an invite or the public family-link selector", () => {
+  it("accepts an empty object or the public /main selector", () => {
     expect(rsvpConfigRequestSchema.parse({})).toEqual({});
-    expect(rsvpConfigRequestSchema.parse({ invite: "abc", guestType: "internal" })).toEqual({ invite: "abc" });
+    expect(rsvpConfigRequestSchema.parse({ invite: "abc", guestType: "internal" })).toEqual({});
     expect(rsvpConfigRequestSchema.parse({ mainLink: true })).toEqual({ mainLink: true });
   });
 });

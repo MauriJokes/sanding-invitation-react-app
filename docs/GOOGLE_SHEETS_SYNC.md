@@ -44,7 +44,7 @@ Two application-owned tabs in one spreadsheet. Use a fixed header row and put no
 | Visibility | `public` / `anonymous` (`anonymous` means the guest chose to send privately) |
 | Message | `message` |
 
-Never include the invite code, secrets, IP addresses or hashes.
+Never include credentials, raw IP addresses or rate-limit hashes.
 
 ## 5. Write rules
 

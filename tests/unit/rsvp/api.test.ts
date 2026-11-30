@@ -1,35 +1,29 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchRsvpConfig, submitRsvp } from "../../../src/features/rsvp/api";
-import { configReply, createdReply, errorReply, mockFetch, VALID_INVITE } from "./helpers";
+import { configReply, createdReply, errorReply, mockFetch } from "./helpers";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("fetchRsvpConfig", () => {
-  it("posts the invite in the JSON body, never in the URL, with same-origin credentials only", async () => {
+  it("sends an empty config body by default with same-origin credentials only", async () => {
     const calls = mockFetch(() => configReply(10));
-    await fetchRsvpConfig(VALID_INVITE);
-    expect(calls[0]).toEqual({ method: "POST", path: "/api/rsvp/config", body: { invite: VALID_INVITE } });
+    await fetchRsvpConfig();
+    expect(calls[0]).toEqual({ method: "POST", path: "/api/rsvp/config", body: {} });
     const init = vi.mocked(fetch).mock.calls[0]?.[1];
     expect(init?.method).toBe("POST");
     expect(init?.credentials).toBe("same-origin");
     expect(new Headers(init?.headers).get("content-type")).toBe("application/json");
   });
 
-  it("sends an empty body when there is no invite", async () => {
-    const calls = mockFetch(() => configReply(2));
-    await fetchRsvpConfig(undefined);
-    expect(calls[0]?.body).toEqual({});
-  });
-
-  it("uses the public family-link selector instead of an invite code", async () => {
+  it("uses the public /main selector", async () => {
     const calls = mockFetch(() => configReply(10));
-    await fetchRsvpConfig(undefined, undefined, true);
+    await fetchRsvpConfig(true);
     expect(calls[0]?.body).toEqual({ mainLink: true });
   });
 
   it("returns the validated config", async () => {
     mockFetch(() => configReply(2, false));
-    expect(await fetchRsvpConfig(undefined)).toEqual({ ok: true, data: { maxAttendees: 2, rsvpOpen: false } });
+    expect(await fetchRsvpConfig()).toEqual({ ok: true, data: { maxAttendees: 2, rsvpOpen: false } });
   });
 
   it.each([
@@ -42,7 +36,7 @@ describe("fetchRsvpConfig", () => {
     ["array envelope", []],
   ])("treats a %s response as unusable", async (_name, json) => {
     mockFetch(() => ({ status: 200, json }));
-    expect(await fetchRsvpConfig(undefined)).toEqual({ ok: false, kind: "network" });
+    expect(await fetchRsvpConfig()).toEqual({ ok: false, kind: "network" });
   });
 });
 
@@ -51,17 +45,15 @@ describe("submitRsvp", () => {
 
   it("sends exactly the documented fields, and never a guest type or limit", async () => {
     const calls = mockFetch(() => createdReply("attending", 2));
-    await submitRsvp({ ...base, invite: VALID_INVITE });
-    expect(Object.keys(calls[0]?.body ?? {}).sort()).toEqual(["attendeeCount", "familyGroupName", "invite", "phoneNumber", "status"]);
-    await submitRsvp({ ...base, invite: undefined });
-    expect(Object.keys(calls[1]?.body ?? {}).sort()).toEqual(["attendeeCount", "familyGroupName", "phoneNumber", "status"]);
-    await submitRsvp({ ...base, invite: undefined, mainLink: true });
-    expect(calls[2]?.body).toEqual({ ...base, mainLink: true });
+    await submitRsvp(base);
+    expect(Object.keys(calls[0]?.body ?? {}).sort()).toEqual(["attendeeCount", "familyGroupName", "phoneNumber", "status"]);
+    await submitRsvp({ ...base, mainLink: true });
+    expect(calls[1]?.body).toEqual({ ...base, mainLink: true });
   });
 
   it("returns the confirmation", async () => {
     mockFetch(() => createdReply("declined", 0));
-    expect(await submitRsvp({ ...base, status: "declined", attendeeCount: 0, invite: undefined })).toEqual({
+    expect(await submitRsvp({ ...base, status: "declined", attendeeCount: 0 })).toEqual({
       ok: true,
       data: { status: "declined", attendeeCount: 0 },
     });
@@ -69,7 +61,7 @@ describe("submitRsvp", () => {
 
   it("exposes only code, status and field names from an error", async () => {
     mockFetch(() => errorReply(400, "ATTENDEE_LIMIT_EXCEEDED", ["attendeeCount"]));
-    expect(await submitRsvp({ ...base, invite: undefined })).toEqual({
+    expect(await submitRsvp(base)).toEqual({
       ok: false,
       kind: "api",
       status: 400,
@@ -80,9 +72,9 @@ describe("submitRsvp", () => {
 
   it("drops non-string field names and tolerates a missing fields array", async () => {
     mockFetch(() => ({ status: 400, json: { data: null, error: { code: "VALIDATION_ERROR", fields: ["a", 5, null] } } }));
-    expect(await submitRsvp({ ...base, invite: undefined })).toMatchObject({ fields: ["a"] });
+    expect(await submitRsvp(base)).toMatchObject({ fields: ["a"] });
     mockFetch(() => errorReply(409, "RSVP_DUPLICATE"));
-    expect(await submitRsvp({ ...base, invite: undefined })).toMatchObject({ code: "RSVP_DUPLICATE", fields: [] });
+    expect(await submitRsvp(base)).toMatchObject({ code: "RSVP_DUPLICATE", fields: [] });
   });
 
   it.each([
@@ -93,11 +85,11 @@ describe("submitRsvp", () => {
     ["a null body", () => ({ status: 200, raw: "null" })],
   ])("reports %s as no usable answer", async (_name, reply) => {
     mockFetch(reply);
-    expect(await submitRsvp({ ...base, invite: undefined })).toEqual({ ok: false, kind: "network" });
+    expect(await submitRsvp(base)).toEqual({ ok: false, kind: "network" });
   });
 
   it("reports an aborted request (navigation or unmount) as no usable answer, not as an API error", async () => {
     mockFetch(() => new DOMException("The operation was aborted.", "AbortError"));
-    expect(await fetchRsvpConfig(undefined, new AbortController().signal)).toEqual({ ok: false, kind: "network" });
+    expect(await fetchRsvpConfig(false, new AbortController().signal)).toEqual({ ok: false, kind: "network" });
   });
 });

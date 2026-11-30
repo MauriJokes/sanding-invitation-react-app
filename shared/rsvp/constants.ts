@@ -7,7 +7,7 @@ export type GuestType = (typeof GUEST_TYPES)[number];
 export const RSVP_STATUSES = ["attending", "declined"] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 
-/** Approved by the owner: internal (valid invite) 10, external 2. */
+/** Approved by the owner: internal (/main) 10, external (clean route) 2. */
 export const MAX_ATTENDEES: Record<GuestType, number> = {
   internal: 10,
   external: 2,
@@ -16,8 +16,6 @@ export const MAX_ATTENDEES: Record<GuestType, number> = {
 // Technical bounds (not business rules): see docs/OPEN_DECISIONS.md D-26.
 export const FAMILY_NAME_MIN = 2;
 export const FAMILY_NAME_MAX = 100;
-export const INVITE_MAX_LENGTH = 128;
-
 /** Longest accepted input, spaces and dashes included. A normalized E.164 number is at most 16 characters. */
 export const PHONE_NUMBER_MAX = 20;
 

@@ -1,8 +1,5 @@
 import { vi } from "vitest";
 
-export const VALID_INVITE = "k7Qm2-xV9pLr4TnB8wZc_Hd3";
-export const STALE_INVITE = "an-older-invite-code-12345";
-
 export interface Call {
   method: string;
   path: string;
@@ -48,9 +45,9 @@ export const errorReply = (status: number, code: string, fields?: string[]): Rep
   json: { data: null, error: { code, message: "ignored by the UI", ...(fields ? { fields } : {}) } },
 });
 
-/** Config answers 10 for the valid invite and 2 for anything else, like the real server. */
+/** Config answers 10 when the public /main selector is used, like the real server. */
 export const serverConfig = (call: Call): Reply =>
-  configReply(call.body.invite === VALID_INVITE ? 10 : 2);
+  configReply(call.body.mainLink === true ? 10 : 2);
 
 export const rsvpCalls = (calls: Call[]) => calls.filter((c) => c.path === "/api/rsvp");
 export const configCalls = (calls: Call[]) => calls.filter((c) => c.path === "/api/rsvp/config");

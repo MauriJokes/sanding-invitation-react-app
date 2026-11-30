@@ -7,10 +7,10 @@ import { I18nProvider } from "../../src/i18n/I18nProvider";
 import { strings } from "../../src/i18n/strings";
 import { configReply, mockFetch } from "./rsvp/helpers";
 
-const renderApp = (invite?: string) =>
+const renderApp = (mainLink = false) =>
   render(
     <I18nProvider>
-      <App invite={invite} />
+      <App mainLink={mainLink} />
     </I18nProvider>,
   );
 

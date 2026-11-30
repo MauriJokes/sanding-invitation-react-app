@@ -13,4 +13,4 @@ Implement:
 - `shared/` typed event config (single event; deadline placeholder) and the MongoDB TTL rate-limit helper.
 - Unit and integration tests for data-access behaviour.
 
-Do not seed real guest data or create public guest endpoints exposing private records. There is no invitation lookup. Implement `POST /api/rsvp/config` with the invite in the request body (decision D-21).
+Do not seed real guest data or create public guest endpoints exposing private records. There is no invitation lookup. Implement `POST /api/rsvp/config` with the public `/main` selector (D-39); no invite code is used.

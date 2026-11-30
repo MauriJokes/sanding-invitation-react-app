@@ -21,4 +21,4 @@
 | Visibility | `public` / `anonymous` |
 | Message | `message` |
 
-One row per submission, keyed by the stable MongoDB `_id`. Never include the invite code, IP data, secrets or unnecessary personal data.
+One row per submission, keyed by the stable MongoDB `_id`. Never include secrets, IP data, rate-limit hashes or unnecessary personal data.

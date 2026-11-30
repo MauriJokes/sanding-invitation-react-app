@@ -35,4 +35,4 @@ The site plays one looping track from `public/audio/music.mp3`. It starts when a
 
 ## If a secret is exposed
 
-Rotate it at the source, update it in Vercel (all environments) and `.env.local`, and redeploy: the MongoDB user's password in Atlas; the Google service-account key (create a new key, delete the old one); `INTERNAL_INVITE_CODE` (this invalidates old internal links, so re-share the new one); `RATE_LIMIT_SALT` (harmless to change, it only resets the rate-limit counters).
+Rotate exposed credentials at the source, update them in Vercel (all environments) and `.env.local`, and redeploy: the MongoDB user's password in Atlas; the Google service-account key (create a new key, delete the old one); `RATE_LIMIT_SALT` (harmless to change, it only resets the rate-limit counters).

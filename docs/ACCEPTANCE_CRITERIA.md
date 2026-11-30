@@ -21,15 +21,14 @@
 
 ## 3. RSVP
 
-- [ ] The clean link allows up to 2 attendees; `?invite=<valid code>` and `/main` allow up to 10.
-- [ ] A wrong or rotated invite applies the external (2 pax) limit and does not reveal that it was invalid.
+- [ ] The clean link allows up to 2 attendees; `/main` allows up to 10.
+- [ ] A legacy `?invite=` parameter never grants the 10-pax limit and is removed from the address bar.
 - [ ] The server rejects over-limit counts for the selected public link mode, regardless of UI state; `/main` intentionally makes the 10-pax mode public.
-- [ ] The invite is saved in `localStorage` for internal guests, removed from the address bar, and reused on later visits.
-- [ ] The derived `guestType` is stored with the RSVP and appears in the Google Sheet; the invite code never does.
+- [ ] The selected `guestType` is stored with the RSVP and appears in the Google Sheet.
 
 - [ ] A Brunei (+673, the default) or Malaysian (+60) phone number is required, chosen with a flag dropdown, stored in E.164 form, appears in the `Family RSVP` sheet and is never returned by any API.
 - [ ] A missing, lettered, impossible or non-Brunei/non-Malaysian phone number is rejected in the browser and by the server.
-- [ ] `attending` requires 1 to the maximum for the verified guest type; `declined` requires 0.
+- [ ] `attending` requires 1 to the maximum for the selected link mode; `declined` requires 0.
 - [ ] Declined responses are stored explicitly.
 - [ ] A duplicate canonical family/group is rejected with a neutral message and the original is unchanged.
 - [ ] There is no public edit/update route and no RSVP list or lookup.
@@ -59,7 +58,7 @@
 - [ ] Values starting with `=`, `+`, `-` or `@` are not interpreted as formulas.
 - [ ] A failed append leaves `sheetStatus: "pending"`.
 - [ ] `scripts/backfill-sheets.ts` appends pending rows, skips existing IDs and is idempotent.
-- [ ] No secrets, invite code or IP data appear in the sheet.
+- [ ] No secrets or IP data appear in the sheet.
 
 ## 6. Experience and accessibility
 

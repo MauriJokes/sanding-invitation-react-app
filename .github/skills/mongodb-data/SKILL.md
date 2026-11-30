@@ -32,7 +32,7 @@ Use MongoDB Atlas as the authoritative persistence layer with a small, well-inde
 - Generate the canonical family/group key server-side.
 - Enforce uniqueness with a database index and handle duplicate-key errors.
 - Enforce attendee-count bounds server-side: `attending` is 1 to the maximum for the server-derived `guestType` (internal 10, external 2); `declined` is 0.
-- Store the derived `guestType` on each RSVP (never the invite code); it does not affect the unique key.
+- Store the selected `guestType` on each RSVP; it does not affect the unique key.
 - Public RSVP writes are insert-only; no update/upsert endpoint.
 - Do not create invitation-token or individual-guest collections for this initial flow.
 - Collections: `rsvps`, `guestbookEntries`, `rateLimits` (TTL, salted-hash IP keys). No `SyncState`.

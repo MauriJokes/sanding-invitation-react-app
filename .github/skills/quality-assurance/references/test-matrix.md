@@ -5,9 +5,9 @@
 | RSVP submission | Valid family/group RSVP |
 | RSVP validation | Empty or malformed family/group name |
 | RSVP validation | Attendee count below/above allowed bounds |
-| RSVP guest type | Valid invite accepts 10, rejects 11; clean link accepts 2, rejects 3 |
-| RSVP guest type | Wrong/rotated invite applies external limit with no validity leak; tampered client limit or `guestType` is ignored |
-| RSVP invite | `localStorage` persistence, URL stripping, stale stored invite cleared; `POST /api/rsvp/config` returns 10/2 (invite in body, never in the URL) |
+| RSVP guest type | `/main` accepts 10, rejects 11; clean link accepts 2, rejects 3 |
+| RSVP guest type | Retired invite field does not bypass the clean-link limit; tampered client limit or `guestType` is ignored |
+| RSVP route | Retired query parameter is stripped; `POST /api/rsvp/config` returns 10/2 based on `mainLink` |
 | RSVP duplicate | Canonically equivalent family/group name |
 | RSVP duplicate | Concurrent duplicate submissions |
 | RSVP persistence | Attending response |

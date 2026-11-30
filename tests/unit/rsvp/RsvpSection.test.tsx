@@ -2,13 +2,10 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { INVITE_STORAGE_KEY } from "../../../src/features/rsvp/invite";
 import { RsvpSection } from "../../../src/features/rsvp/RsvpSection";
 import { I18nProvider } from "../../../src/i18n/I18nProvider";
 import { strings, type Lang } from "../../../src/i18n/strings";
 import {
-  STALE_INVITE,
-  VALID_INVITE,
   configCalls,
   configReply,
   createdReply,
@@ -27,7 +24,7 @@ const PHONE = "8123456";
 const PHONE_E164 = "+6738123456";
 
 const wrap = (node: ReactNode, lang: Lang = "ms") => <I18nProvider initialLang={lang}>{node}</I18nProvider>;
-const show = (invite?: string, lang: Lang = "ms") => render(wrap(<RsvpSection invite={invite} />, lang));
+const show = (mainLink = false, lang: Lang = "ms") => render(wrap(<RsvpSection mainLink={mainLink} />, lang));
 
 /** A server whose RSVP endpoint answers with `rsvp`, and whose config behaves like the real one. */
 const server = (rsvp: Reply | ((call: Call, n: number) => Reply | Promise<Reply>)) =>
@@ -119,14 +116,13 @@ describe("clean link (external guest)", () => {
   });
 });
 
-describe("valid invite (internal guest)", () => {
-  it("sends the invite in the config body, remembers it, shows a limit of 10 and submits with it", async () => {
+describe("public /main link", () => {
+  it("uses the public selector, shows a limit of 10 and submits it", async () => {
     const calls = server(createdReply("attending", 10));
-    show(VALID_INVITE);
+    show(true);
     await formReady();
 
-    expect(configCalls(calls)[0]?.body).toEqual({ invite: VALID_INVITE });
-    expect(localStorage.getItem(INVITE_STORAGE_KEY)).toBe(VALID_INVITE);
+    expect(configCalls(calls)[0]?.body).toEqual({ mainLink: true });
     expect(screen.getByText(ms.max(10))).toBeTruthy();
 
     fill("Keluarga Besar");
@@ -141,43 +137,9 @@ describe("valid invite (internal guest)", () => {
       phoneNumber: PHONE_E164,
       status: "attending",
       attendeeCount: 10,
-      invite: VALID_INVITE,
+      mainLink: true,
     });
     expect(Object.keys(body)).not.toContain("guestType");
-  });
-
-  it("reuses a remembered invite on a later visit without it in the link", async () => {
-    localStorage.setItem(INVITE_STORAGE_KEY, VALID_INVITE);
-    const calls = server(createdReply("attending", 1));
-    show(VALID_INVITE);
-    await formReady();
-    expect(configCalls(calls)[0]?.body.invite).toBe(VALID_INVITE);
-    expect(screen.getByText(ms.max(10))).toBeTruthy();
-  });
-});
-
-describe("wrong, stale or rotated invite", () => {
-  it("falls back to 2 quietly, forgets the stored code and does not send it with the RSVP", async () => {
-    localStorage.setItem(INVITE_STORAGE_KEY, STALE_INVITE);
-    const calls = server(createdReply("attending", 1));
-    show(STALE_INVITE);
-    await formReady();
-
-    expect(screen.getByText(ms.max(2))).toBeTruthy();
-    expect(localStorage.getItem(INVITE_STORAGE_KEY)).toBeNull();
-    expect(screen.queryByText(/invite|jemputan tidak sah|invalid/i)).toBeNull();
-
-    fill("Keluarga Tan");
-    submit();
-    await screen.findByText(ms.successTitle);
-    expect(rsvpCalls(calls)[0]?.body).not.toHaveProperty("invite");
-  });
-
-  it("does not store an invite the server rejected, even from the link", async () => {
-    server(createdReply("attending", 1));
-    show(STALE_INVITE);
-    await formReady();
-    expect(localStorage.getItem(INVITE_STORAGE_KEY)).toBeNull();
   });
 });
 
@@ -545,14 +507,13 @@ describe("server answers", () => {
     await waitFor(() => expect(alertText()).toBe(ms.errorValidation));
   });
 
-  it("limit exceeded (the invite was rotated meanwhile): refreshes the limit, shrinks the count and says so", async () => {
-    localStorage.setItem(INVITE_STORAGE_KEY, VALID_INVITE);
+  it("limit exceeded: refreshes the limit, shrinks the count and says so", async () => {
     let configAnswers = 0;
     const calls = mockFetch((call) => {
       if (call.path === "/api/rsvp/config") return configReply(configAnswers++ === 0 ? 10 : 2);
       return errorReply(400, "ATTENDEE_LIMIT_EXCEEDED", ["attendeeCount"]);
     });
-    show(VALID_INVITE);
+    show(true);
     await formReady();
     fill("Keluarga Besar");
     for (let i = 0; i < 6; i++) fireEvent.click(plus());
@@ -563,7 +524,6 @@ describe("server answers", () => {
     expect(shownCount()).toBe("2");
     expect(nameInput().value).toBe("Keluarga Besar");
     expect(configCalls(calls)).toHaveLength(2);
-    expect(localStorage.getItem(INVITE_STORAGE_KEY)).toBeNull();
   });
 
   it("server error (5xx): says it was not sent and keeps the details", async () => {
@@ -644,7 +604,7 @@ describe("closed and unreachable", () => {
 
   it("treats a malformed config response as unreachable, never as permission", async () => {
     mockFetch(() => ({ status: 200, json: { data: { maxAttendees: "10", rsvpOpen: true }, error: null } }));
-    show(VALID_INVITE);
+    show();
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.queryByLabelText(ms.familyLabel)).toBeNull();
   });

@@ -3,7 +3,6 @@ import { z } from "zod";
 import {
   FAMILY_NAME_MAX,
   FAMILY_NAME_MIN,
-  INVITE_MAX_LENGTH,
   PHONE_NUMBER_MAX,
   RSVP_STATUSES,
   nameHasDisallowedCharacters,
@@ -45,13 +44,11 @@ export const rsvpRequestSchema = z.object({
   phoneNumber,
   status: z.enum(RSVP_STATUSES),
   attendeeCount: z.number().int().min(0).max(100),
-  invite: z.string().max(INVITE_MAX_LENGTH).optional(),
   mainLink: z.boolean().optional(),
 });
 export type RsvpRequest = z.infer<typeof rsvpRequestSchema>;
 
 export const rsvpConfigRequestSchema = z.object({
-  invite: z.string().max(INVITE_MAX_LENGTH).optional(),
   mainLink: z.boolean().optional(),
 });
 export type RsvpConfigRequest = z.infer<typeof rsvpConfigRequestSchema>;

@@ -24,7 +24,7 @@ MongoDB is the only source of truth. Google Sheets is a one-way mirror. Never im
 - Keep credentials in server-side environment variables.
 - Never commit service-account JSON.
 - Never expose credentials to browser code.
-- Never include the invite code, IP data or secrets in the sheet.
+- Never include secrets, raw IP data or rate-limit hashes in the sheet.
 - Use stable MongoDB `_id` values as the row key (first column).
 - Write with `valueInputOption: RAW` and `insertDataOption: INSERT_ROWS`.
 - Await the append with a short timeout after the MongoDB insert; never fire-and-forget.

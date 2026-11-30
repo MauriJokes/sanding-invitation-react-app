@@ -30,7 +30,7 @@ Confirm the current Vercel function conventions and selected runtime before impl
 - Never trust `guestType`, limits or any identifier supplied by the browser; derive them server-side.
 
 ## Security
-- Enforce invite-derived limits, duplicate checks and the RSVP deadline server-side.
+- Enforce `/main`-selected limits, duplicate checks and the RSVP deadline server-side.
 - Rate-limit public endpoints using the MongoDB TTL collection keyed by a salted-hash IP.
 - Avoid token/secret logging.
 - Apply safe CORS policy; do not use permissive credentialed wildcard CORS.

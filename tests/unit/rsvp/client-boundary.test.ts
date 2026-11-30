@@ -20,11 +20,11 @@ describe("browser source", () => {
     for (const file of files) expect(readFileSync(file, "utf8"), file).not.toMatch(/guestType/);
   });
 
-  it("never reads the invite from a place other than the address bar and storage, and never logs it", () => {
+  it("does not persist route data in browser storage or read server configuration", () => {
     for (const file of files) {
       const text = readFileSync(file, "utf8");
       expect(text, file).not.toMatch(/console\.(log|info|debug|warn|error)/);
-      expect(text, file).not.toMatch(/INTERNAL_INVITE_CODE|process\.env/);
+      expect(text, file).not.toMatch(/INTERNAL_INVITE_CODE|process\.env|localStorage/);
     }
   });
 });

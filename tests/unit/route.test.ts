@@ -28,7 +28,7 @@ describe("rejections that never reach the database", () => {
     expect(wrong.status).toBe(415);
     const big = await send(rsvpRoute, { body: JSON.stringify({ familyGroupName: "x".repeat(5000) }) });
     expect(big.status).toBe(413);
-    const bigConfig = await send(configRoute, { body: JSON.stringify({ invite: "x".repeat(600) }) });
+    const bigConfig = await send(configRoute, { body: JSON.stringify({ mainLink: true, padding: "x".repeat(600) }) });
     expect(bigConfig.status).toBe(413);
   });
 
@@ -65,14 +65,13 @@ describe("misconfiguration", () => {
     vi.stubEnv("RATE_LIMIT_SALT", "");
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const res = await send(rsvpRoute, {
-      body: JSON.stringify({ familyGroupName: "The Ahmad Family", phoneNumber: "+673 812 3456", status: "attending", attendeeCount: 2, invite: "SECRET-INVITE-VALUE" }),
+      body: JSON.stringify({ familyGroupName: "The Ahmad Family", phoneNumber: "+673 812 3456", status: "attending", attendeeCount: 2 }),
     });
     expect(res.status).toBe(500);
     const body = (await res.json()) as { error: { code: string; message: string } };
     expect(body.error).toEqual({ code: "INTERNAL_ERROR", message: "Something went wrong. Please try again." });
     const logged = log.mock.calls.flat().join(" ");
     expect(logged).toContain("RATE_LIMIT_SALT");
-    expect(logged).not.toContain("SECRET-INVITE-VALUE");
     expect(logged).not.toContain("The Ahmad Family");
   });
 });

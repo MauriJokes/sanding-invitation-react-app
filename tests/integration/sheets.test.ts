@@ -5,7 +5,7 @@ import { COLLECTIONS, type GuestbookDocument, type RsvpDocument } from "../../se
 import { SheetsError } from "../../server/sheets/client";
 import { BACKFILL_BATCH_SIZE, backfill, checkPending } from "../../server/sheets/backfill";
 import { fakeSheets } from "../fake-sheets";
-import { TEST_INVITE, postJson, useTestDatabase } from "./helpers";
+import { postJson, useTestDatabase } from "./helpers";
 
 const { db } = useTestDatabase();
 const NAMES = { rsvp: "Family RSVP", guestbook: "Guestbook" };
@@ -38,11 +38,10 @@ describe("RSVP write-through", () => {
     expect(row.slice(2)).toEqual(["The Lim Family", "external", "attending", 2, "+60123456789"]);
   });
 
-  it("mirrors the derived guest type for an internal guest and never the invite code", async () => {
-    await postJson(rsvpRoute, rsvp({ attendeeCount: 8, invite: TEST_INVITE }));
+  it("mirrors the selected guest type for a /main guest", async () => {
+    await postJson(rsvpRoute, rsvp({ attendeeCount: 8, mainLink: true }));
     const row = fakeSheets.rows("Family RSVP")[0] ?? [];
     expect(row[3]).toBe("internal");
-    expect(JSON.stringify(fakeSheets.rows("Family RSVP"))).not.toContain(TEST_INVITE);
   });
 
   it("mirrors a declined RSVP with zero attendees", async () => {

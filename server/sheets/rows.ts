@@ -40,7 +40,7 @@ export function formatVenueTimestamp(date: Date, timeZone: string = VENUE_TIMEZO
 }
 
 /**
- * Rows contain only what the couple needs. Never the invite code, IP data or secrets.
+ * Rows contain only what the couple needs. Never secrets, IP data or rate-limit hashes.
  * The sheet is written with RAW input, so text such as "=1+1" is stored as text, not run as a formula.
  */
 export function rsvpRow(id: string, doc: Pick<RsvpDocument, "createdAt" | "familyGroupName" | "guestType" | "status" | "attendeeCount" | "phoneNumber">): SheetValue[] {

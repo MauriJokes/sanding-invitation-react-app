@@ -4,11 +4,11 @@
 - Website scope: **Sanding celebration only**.
 - One RSVP per family/group for Sanding.
 - One representative enters one total attendee count.
-- The clean URL uses the 2-pax limit. The established shared-invite URL `?invite=<code>` and the public `/main` path use the 10-pax limit.
-- Attendee limit per RSVP: valid invite or `/main` (internal) = 10 pax; otherwise (external) = 2 pax.
-- The server verifies invite codes (constant-time comparison) and derives `guestType`; `/main` is an intentional public selector, not access control. The client never sends `guestType`.
-- The client reads `invite`, stores it in `localStorage` (internal guests only), removes it from the address bar and reuses it on later visits. A stored value the server rejects is cleared.
-- The derived `guestType` is stored on the RSVP for reporting; the invite code itself is never stored or mirrored.
+- The clean URL uses the 2-pax limit. The public `/main` path uses the 10-pax limit.
+- Attendee limit per RSVP: `/main` (internal) = 10 pax; clean link (external) = 2 pax.
+- The server derives `guestType` from the public `mainLink` selector; `/main` is not access control. The client never sends `guestType`.
+- Legacy `?invite=` parameters are stripped from the browser address bar and have no effect; there is no invite-code storage or configuration.
+- The selected `guestType` is stored on the RSVP for reporting.
 - No per-event attendance selection or counts.
 - `attending` is 1 to the maximum for the verified guest type; `declined` is 0.
 - RSVP deadline: placeholder 2026-12-20 23:59 `Asia/Brunei`, pending owner confirmation.
@@ -18,4 +18,4 @@
 
 Duplicate detection is based on a canonicalised family/group name. Since the website does not identify visitors, differently worded names for the same family cannot be perfectly matched without an additional identifier. The form should instruct families to use a consistent family/group name.
 
-The shared invite code is a soft control, not authentication. The owner-approved `/main` path makes the 10-pax limit public to anyone who knows the path; the corresponding API selector is also publicly reproducible. Rotating `INTERNAL_INVITE_CODE` invalidates code-based links but does not disable `/main`. `localStorage` remains only for code-based links.
+The owner-approved `/main` path makes the 10-pax limit public to anyone who knows the path; the corresponding API selector is also publicly reproducible.

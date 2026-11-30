@@ -74,7 +74,7 @@ Sampled = measured from `design-assets/moodboard/theme/`; derived = computed fro
 
 Verified contrast ratios: ivory on navy 9.19; ivory on navy-deep 11.5; gold-bright on navy 5.53; gold-bright on navy-deep 6.93; navy on ivory 9.19; gold-ink on ivory 5.98; burgundy on ivory 10.0; slate input border on field 6.53. `gold` (#b8a472) on navy is 4.87: use `gold-bright` for text. Sage on ivory is 2.93: decoration only. Never use pure black or white.
 
-**Typography.** Fonts are self-hosted (no third-party font requests, to avoid leaking the invite URL via referrer). Allura and Cormorant Garamond are SIL OFL; Aston is supplied locally:
+**Typography.** Fonts are self-hosted (no third-party font requests, to avoid leaking the invitation URL via referrer). Allura and Cormorant Garamond are SIL OFL; Aston is supplied locally:
 
 - **Allura** (400): hero couple names and footer sign-off.
 - **Aston**: couple names in the Details section.

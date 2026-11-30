@@ -41,24 +41,24 @@ There is no events endpoint. Public event details are typed configuration in `sh
 
 ## POST /api/rsvp
 
-Public, rate-limited, insert-only endpoint. No per-guest token, login, or group lookup is required. An optional shared `invite` value, if valid, or `mainLink: true` selects the internal attendee limit; `mainLink` is the public selector used by `/main`, not an access-control secret. The client never sends `guestType` or a numeric limit.
+Public, rate-limited, insert-only endpoint. No per-guest token, login, or group lookup is required. `mainLink: true` selects the internal attendee limit; `mainLink` is the public selector used by `/main`, not an access-control secret. A legacy `invite` field is ignored and cannot select a limit. The client never sends `guestType` or a numeric limit.
 
 Example requests (overall RSVP for the Sanding celebration):
 
 ```json
-{ "familyGroupName": "The Ahmad Family", "phoneNumber": "+6738123456", "attendeeCount": 5, "status": "attending", "invite": "<optional shared code>" }
+{ "familyGroupName": "The Ahmad Family", "phoneNumber": "+6738123456", "attendeeCount": 2, "status": "attending" }
 { "familyGroupName": "The Lim Family", "phoneNumber": "+6737123456", "attendeeCount": 5, "status": "attending", "mainLink": true }
 { "familyGroupName": "The Lim Family", "phoneNumber": "+6737123456", "attendeeCount": 0, "status": "declined" }
 ```
 
-`invite` is optional and is omitted for external guests. A wrong value is treated as external and gets the same response as a missing one, so validity is never revealed.
+Legacy `invite` fields are unknown input and are stripped; they never select the higher limit.
 
 Server validation:
 - Validate the family/group name: whitespace trimmed and collapsed, Unicode NFC, 2 to 100 characters, no control, format (zero-width, bidi) or similar characters.
 - Validate `phoneNumber`: at most 20 characters of digits, `+`, spaces, dashes and brackets; it must parse as a valid international number (country code required) belonging to Brunei (+673) or Malaysia (+60), and is stored in E.164. Any other country is rejected. The browser's number field accepts digits only (anything else typed or pasted is dropped, and a `+` is never accepted there); it composes the number from the country dropdown and those digits (a leading trunk `0` is dropped) and sends the E.164 form; the server re-validates it and never reads a separate country field. An invalid or missing value returns `400 VALIDATION_ERROR`.
 - Generate the canonical group key on the server; never trust a client-supplied key.
-- Validate `invite` with Zod (optional string, bounded length). Compare it to `INTERNAL_INVITE_CODE` in constant time and derive `guestType` (`internal` | `external`).
-- `mainLink` is an optional boolean set by the browser only when its path is `/main`; when true it selects `internal` without an invite. This intentionally grants the higher limit to anyone who can construct a request with that field, so it is convenience routing, not authorization.
+- Ignore unknown legacy fields such as `invite`; they do not select a guest type or limit.
+- `mainLink` is an optional boolean set by the browser only when its path is `/main`; when true it selects `internal`. This intentionally grants the higher limit to anyone who can construct a request with that field, so it is convenience routing, not authorization.
 - Validate status and attendee count: `attending` is 1 to the maximum for the derived `guestType` (internal 10, external 2); `declined` must be 0. Exceeding the limit returns `400` with code `ATTENDEE_LIMIT_EXCEEDED` and a message stating only the applicable maximum; attending with 0, or declining with a non-zero count, returns `400 VALIDATION_ERROR`.
 - Enforce the RSVP deadline server-side (closed returns `409` with code `RSVP_CLOSED`).
 - Insert only; do not upsert or update an existing RSVP.
@@ -72,10 +72,9 @@ The public API must not provide an RSVP list, lookup by family name, or edit/upd
 
 ## POST /api/rsvp/config
 
-Public, rate-limited, read-only in effect (no data is written). It uses `POST` so an invite, when supplied, travels in the request body and never appears in a URL or access log. Responses are never cached.
+Public, rate-limited, read-only in effect (no data is written). Responses are never cached.
 
 ```json
-{ "invite": "<optional shared code>" }
 { "mainLink": true }
 ```
 
@@ -85,7 +84,7 @@ Returns only the applicable limit and whether RSVP is open:
 { "maxAttendees": 2, "rsvpOpen": true }
 ```
 
-A valid invite or `mainLink: true` returns `10`. A missing, wrong or rotated invite on the clean route returns `2` with the same response shape; do not reveal whether an invite was recognised. Do not log request bodies.
+`mainLink: true` returns `10`; an absent or false selector returns `2`. Do not log request bodies.
 
 ## GET /api/guestbook
 

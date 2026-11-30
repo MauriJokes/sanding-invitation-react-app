@@ -34,16 +34,15 @@ function parseSubmitted(data: unknown): RsvpSubmittedResponse | undefined {
   return { status, attendeeCount };
 }
 
-/** Invite codes travel in the body, never in a URL; /main uses its public selector instead. */
+/** The /main path uses its public selector; no invite code is used. */
 export function fetchRsvpConfig(
-  invite: string | undefined,
-  signal?: AbortSignal,
   mainLink = false,
+  signal?: AbortSignal,
 ): Promise<ApiResult<RsvpConfigResponse>> {
   return requestJson(
     "POST",
     "/api/rsvp/config",
-    mainLink ? { mainLink: true } : invite ? { invite } : {},
+    mainLink ? { mainLink: true } : {},
     parseConfig,
     signal,
   );
@@ -54,8 +53,6 @@ export interface RsvpPayload {
   phoneNumber: string;
   status: RsvpStatus;
   attendeeCount: number;
-  /** Only set when the server has already confirmed it. The client never sends a guest type or a limit. */
-  invite: string | undefined;
   /** Public route selector for /main; intentionally not an access-control secret. */
   mainLink?: boolean;
 }
@@ -63,12 +60,8 @@ export interface RsvpPayload {
 export function submitRsvp(
   payload: RsvpPayload,
 ): Promise<ApiResult<RsvpSubmittedResponse>> {
-  const { invite, mainLink, ...rest } = payload;
-  const body = mainLink
-    ? { ...rest, mainLink: true }
-    : invite
-      ? { ...rest, invite }
-      : rest;
+  const { mainLink, ...rest } = payload;
+  const body = mainLink ? { ...rest, mainLink: true } : rest;
   return requestJson(
     "POST",
     "/api/rsvp",

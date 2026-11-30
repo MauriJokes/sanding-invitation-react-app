@@ -2,13 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   ConfigError,
   databaseSchema,
-  inviteSchema,
   parseEnv,
   rateLimitSchema,
   sheetsSchema,
 } from "../../server/config/env";
 
-const validInvite = "A".repeat(22);
 const validSalt = "s".repeat(32);
 
 describe("parseEnv", () => {
@@ -54,13 +52,6 @@ describe("parseEnv", () => {
     expect([blank.GOOGLE_SHEETS_RSVP_WORKSHEET_NAME, blank.GOOGLE_SHEETS_GUESTBOOK_WORKSHEET_NAME]).toEqual(["Family RSVP", "Guestbook"]);
     const custom = parseEnv(sheetsSchema, { ...base, GOOGLE_SHEETS_RSVP_WORKSHEET_NAME: " Tetamu " });
     expect(custom.GOOGLE_SHEETS_RSVP_WORKSHEET_NAME).toBe("Tetamu");
-  });
-
-  it("requires a long URL-safe invite code", () => {
-    expect(() => parseEnv(inviteSchema, { INTERNAL_INVITE_CODE: validInvite })).not.toThrow();
-    for (const bad of ["short", "A".repeat(21), `${"A".repeat(21)}!`, `${"A".repeat(21)} `, "A".repeat(129)]) {
-      expect(() => parseEnv(inviteSchema, { INTERNAL_INVITE_CODE: bad })).toThrow(ConfigError);
-    }
   });
 
   it("requires a long rate-limit salt", () => {

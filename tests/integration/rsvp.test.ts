@@ -4,7 +4,7 @@ import rsvpRoute from "../../api/rsvp/index";
 import { RSVP_DEADLINE } from "../../shared/config/event";
 import { COLLECTIONS, type RsvpDocument } from "../../server/db/collections";
 import { ensureIndexes } from "../../server/db/indexes";
-import { freshIp, postJson, TEST_INVITE, useTestDatabase, type ApiBody } from "./helpers";
+import { freshIp, postJson, useTestDatabase, type ApiBody } from "./helpers";
 
 const { db } = useTestDatabase();
 afterEach(() => vi.useRealTimers());
@@ -20,13 +20,11 @@ const rsvps = async () => (await db()).collection<RsvpDocument>(COLLECTIONS.rsvp
 const json = async (res: Response) => (await res.json()) as ApiBody;
 
 describe("POST /api/rsvp/config", () => {
-  it("returns 10 for a valid invite and 2 otherwise, in an identical shape", async () => {
+  it("returns 10 for /main and 2 otherwise, in an identical shape", async () => {
     const cases = [
-      [{ invite: TEST_INVITE }, 10],
       [{ mainLink: true }, 10],
       [{}, 2],
-      [{ invite: "wrong-wrong-wrong-wrong-1" }, 2],
-      [{ invite: "" }, 2],
+      [{ invite: "old-code-no-longer-used" }, 2],
     ] as const;
     const bodies: ApiBody[] = [];
     for (const [input, max] of cases) {
@@ -41,7 +39,7 @@ describe("POST /api/rsvp/config", () => {
   });
 
   it("does not write any RSVP data", async () => {
-    await postJson(configRoute, { invite: TEST_INVITE }, freshIp(), "/api/rsvp/config");
+    await postJson(configRoute, { mainLink: true }, freshIp(), "/api/rsvp/config");
     expect(await rsvps()).toHaveLength(0);
   });
 });
@@ -67,14 +65,6 @@ describe("POST /api/rsvp: accepted submissions", () => {
     expect(docs[0]?.sheetSyncedAt).toBeInstanceOf(Date);
   });
 
-  it("accepts 10 attendees with a valid invite, stores guestType internal and never stores the invite", async () => {
-    const res = await postJson(rsvpRoute, family({ attendeeCount: 10, invite: TEST_INVITE }));
-    expect(res.status).toBe(201);
-    const docs = await rsvps();
-    expect(docs[0]?.guestType).toBe("internal");
-    expect(JSON.stringify(docs)).not.toContain(TEST_INVITE);
-  });
-
   it("accepts 10 attendees through the public /main route", async () => {
     const res = await postJson(rsvpRoute, family({ attendeeCount: 10, mainLink: true }));
     expect(res.status).toBe(201);
@@ -94,13 +84,11 @@ describe("POST /api/rsvp: accepted submissions", () => {
   });
 });
 
-describe("POST /api/rsvp: limits come from the server-verified invite", () => {
+describe("POST /api/rsvp: limits come from the public link selector", () => {
   it.each([
     ["clean link, 3 attendees", {}, 3],
-    ["wrong invite, 3 attendees", { invite: "wrong-wrong-wrong-wrong-1" }, 3],
-    ["rotated invite, 10 attendees", { invite: "an-older-invite-code-12345" }, 10],
     ["/main link, 11 attendees", { mainLink: true }, 11],
-    ["valid invite, 11 attendees", { invite: TEST_INVITE }, 11],
+    ["retired invite, 3 attendees", { invite: "old-code-no-longer-used" }, 3],
     ["client-sent guestType internal, 5 attendees", { guestType: "internal" }, 5],
     ["client-sent maxAttendees 10, 5 attendees", { maxAttendees: 10 }, 5],
   ])("rejects %s and stores nothing", async (_name, extra, count) => {
@@ -110,12 +98,6 @@ describe("POST /api/rsvp: limits come from the server-verified invite", () => {
     expect(body.error?.code).toBe("ATTENDEE_LIMIT_EXCEEDED");
     expect(body.error?.message).toMatch(/^The maximum is (2|10) attendees\.$/);
     expect(await rsvps()).toHaveLength(0);
-  });
-
-  it("gives a wrong invite exactly the same response as no invite", async () => {
-    const none = await postJson(rsvpRoute, family({ attendeeCount: 3 }));
-    const wrong = await postJson(rsvpRoute, family({ attendeeCount: 3, invite: "wrong-wrong-wrong-wrong-1" }));
-    expect([wrong.status, await json(wrong)]).toEqual([none.status, await json(none)]);
   });
 
   it.each([
@@ -160,7 +142,7 @@ describe("POST /api/rsvp: duplicates", () => {
 
   it("treats the same family as a duplicate regardless of guest type", async () => {
     await postJson(rsvpRoute, family());
-    const res = await postJson(rsvpRoute, family({ invite: TEST_INVITE, attendeeCount: 6 }));
+    const res = await postJson(rsvpRoute, family({ mainLink: true, attendeeCount: 6 }));
     expect(res.status).toBe(409);
     expect(await rsvps()).toHaveLength(1);
   });

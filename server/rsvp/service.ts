@@ -10,12 +10,10 @@ import {
 import type { RsvpDocument } from "../db/collections.js";
 import { AppError } from "../http/errors.js";
 import { canonicalGroupKey } from "./canonical.js";
-import { deriveGuestType } from "./guest-type.js";
 import { DuplicateRsvpError, type RsvpRepository } from "./repository.js";
 
 export interface RsvpDeps {
   repo: RsvpRepository;
-  inviteCode: string;
   now: Date;
   /** Runs after the insert succeeded (the Sheets write-through). Must not throw. */
   afterInsert?: (id: ObjectId, doc: RsvpDocument) => Promise<unknown>;
@@ -24,11 +22,9 @@ export interface RsvpDeps {
 /** Tells the form which limit applies. Never reveals more than the number. */
 export function getRsvpConfig(
   input: RsvpConfigRequest,
-  deps: Pick<RsvpDeps, "inviteCode" | "now">,
+  deps: Pick<RsvpDeps, "now">,
 ): RsvpConfigResponse {
-  const guestType = input.mainLink
-    ? "internal"
-    : deriveGuestType(input.invite, deps.inviteCode);
+  const guestType = input.mainLink ? "internal" : "external";
   return { maxAttendees: MAX_ATTENDEES[guestType], rsvpOpen: isRsvpOpen(deps.now) };
 }
 
@@ -37,9 +33,7 @@ export async function submitRsvp(input: RsvpRequest, deps: RsvpDeps): Promise<Rs
     throw new AppError("RSVP_CLOSED", 409, "RSVP is now closed.");
   }
 
-  const guestType = input.mainLink
-    ? "internal"
-    : deriveGuestType(input.invite, deps.inviteCode);
+  const guestType = input.mainLink ? "internal" : "external";
   const max = MAX_ATTENDEES[guestType];
 
   if (input.status === "declined") {

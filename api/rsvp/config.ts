@@ -1,5 +1,4 @@
 import { rsvpConfigRequestSchema } from "../../shared/rsvp/schemas.js";
-import { getInviteEnv } from "../../server/config/env.js";
 import { jsonPostRoute } from "../../server/http/route.js";
 import { ok } from "../../server/http/response.js";
 import { requireRsvpIndexes } from "../../server/rsvp/index-guard.js";
@@ -12,7 +11,6 @@ export default jsonPostRoute({
   async handle(input, { db, now }) {
     // Same check as the submit route, so a guest is not invited to fill in a form that cannot be saved.
     await requireRsvpIndexes(db, now);
-    const { INTERNAL_INVITE_CODE } = getInviteEnv();
-    return ok(getRsvpConfig(input, { inviteCode: INTERNAL_INVITE_CODE, now }));
+    return ok(getRsvpConfig(input, { now }));
   },
 });
