@@ -47,8 +47,10 @@ describe("getRsvpConfig", () => {
     const deps = { now: BEFORE_DEADLINE };
     const none = getRsvpConfig({}, deps);
     const mainLink = getRsvpConfig({ mainLink: true }, deps);
+    const singleLink = getRsvpConfig({ singleLink: true }, deps);
     expect(none).toEqual({ maxAttendees: 2, rsvpOpen: true });
     expect(mainLink).toEqual({ maxAttendees: 10, rsvpOpen: true });
+    expect(singleLink).toEqual({ maxAttendees: 1, rsvpOpen: true });
     expect(Object.keys(none)).toEqual(Object.keys(mainLink));
   });
 
@@ -59,6 +61,21 @@ describe("getRsvpConfig", () => {
 });
 
 describe("submitRsvp: attendee limits", () => {
+  it("accepts one /single attendee as external, rejects two, and accepts a decline", async () => {
+    const repo = new FakeRepo();
+    await expect(submit(repo, { singleLink: true, attendeeCount: 1 })).resolves.toEqual({
+      status: "attending", attendeeCount: 1,
+    });
+    expect(repo.docs[0]?.guestType).toBe("external");
+    const overLimit = await appError(submit(new FakeRepo(), { singleLink: true, attendeeCount: 2 }));
+    expect([overLimit.status, overLimit.code, overLimit.message]).toEqual([
+      400, "ATTENDEE_LIMIT_EXCEEDED", "The maximum is 1 attendee.",
+    ]);
+    const declined = new FakeRepo();
+    await submit(declined, { singleLink: true, status: "declined", attendeeCount: 0 });
+    expect(declined.docs[0]).toMatchObject({ status: "declined", attendeeCount: 0, guestType: "external" });
+  });
+
   it.each([
     ["external, clean link", false, 2, true],
     ["external, clean link", false, 3, false],

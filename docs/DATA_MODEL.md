@@ -17,8 +17,8 @@ interface FamilyGroupRSVP {
   canonicalGroupKey: string; // server-generated normalised value
   phoneNumber: string; // E.164 (e.g. +6738123456), normalised server-side; never public, not used for duplicate detection
   status: RSVPStatus;
-  attendeeCount: number; // attending: 1..max for guestType; declined: 0
-  guestType: GuestType; // selected server-side from the public /main route or the clean-link default
+  attendeeCount: number; // attending: 1..max for selected link; declined: 0
+  guestType: GuestType; // /main is internal; /single and the clean link are external
   createdAt: Date;
   sheetStatus: SheetStatus; // "pending" until the Sheets append succeeds
   sheetSyncedAt?: Date;
@@ -31,8 +31,8 @@ Indexes:
 
 Rules:
 - Generate `canonicalGroupKey` on the server by trimming, collapsing whitespace, Unicode-normalising (NFKC) and case-folding the submitted name. Do not strip words such as "The" or "Family".
-- `attending` requires `1 <= attendeeCount <= MAX_ATTENDEES[guestType]`. `declined` requires `attendeeCount = 0`.
-- Derive `guestType` on the server from the public `mainLink` selector used by `/main`; otherwise it is `external`. The public selector is intentionally not an authorization mechanism.
+- `attending` requires `1 <= attendeeCount <=` the selected link's maximum: `/single` 1, clean link 2, `/main` 10. `declined` requires `attendeeCount = 0`.
+- Derive `guestType` on the server from the public `mainLink` selector used by `/main`; otherwise it is `external`, including `/single`. The public selectors are intentionally not authorization mechanisms.
 - `guestType` does not affect uniqueness.
 - Do not expose existing RSVP details on duplicate detection.
 - Never update or overwrite an accepted RSVP through the public API. The only post-insert write is the server setting `sheetStatus`/`sheetSyncedAt`.
@@ -100,7 +100,7 @@ Configure the venue timezone (`Asia/Brunei`) and the RSVP deadline in the same f
 ## 5. Data integrity invariants
 
 1. One accepted RSVP per canonical family/group.
-2. `attending` count is an integer within the bounds for the RSVP's `guestType`; `declined` count is 0.
+2. `attending` count is an integer within the bounds for the selected link; `declined` count is 0. A `/single` RSVP is stored as `external` without recording the link.
 3. Public RSVP submissions are insert-only; there is no public update operation.
 4. Public visitors cannot list or read RSVP submissions or anonymous guestbook entries.
 5. A MongoDB write never depends on Sheets. A failed Sheets append leaves `sheetStatus = "pending"`.

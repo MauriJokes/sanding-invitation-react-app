@@ -18,7 +18,7 @@ import { usePageHidden } from "./lib/usePageHidden";
 /** Sections on the page; the bar links to these only. */
 const SECTIONS = ["details", "rsvp", "prayer", "guestbook"] as const;
 
-export function App({ mainLink = false }: { mainLink?: boolean }) {
+export function App({ mainLink = false, singleLink = false }: { mainLink?: boolean; singleLink?: boolean }) {
   const { t, locale } = useI18n();
   const [intro, setIntro] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -70,7 +70,7 @@ export function App({ mainLink = false }: { mainLink?: boolean }) {
           <TileDivider offset={1} />
           <Countdown />
           <TileDivider offset={2} />
-          <RsvpSection mainLink={mainLink} />
+          <RsvpSection mainLink={mainLink} singleLink={singleLink} />
           <TileDivider offset={3} />
           <LocationSection />
           <TileDivider />

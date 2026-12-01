@@ -121,6 +121,14 @@ afterEach(() => {
 });
 
 describe("the slider", () => {
+  it("places the wedding hashtag below the wishes", async () => {
+    server(pageReply([wish(1)]));
+    show();
+    const region = await screen.findByRole("region", { name: ms.guestbookListLabel });
+    const hashtag = screen.getByText("#IZaboutDAMtime");
+    expect(region.compareDocumentPosition(hashtag) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it.each(["ms", "en"] as const)(
     "shows the %s lead with responsive text sizing",
     async (lang) => {

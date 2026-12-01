@@ -1,11 +1,12 @@
 # RSVP Business Rules
 
-1. The website and RSVP form are public and non-personalised. The clean link uses the external limit; the public `/main` route uses the internal limit and is not authentication.
+1. The website and RSVP form are public and non-personalised. `/single`, the clean link, and `/main` are convenience selectors, not authentication.
 2. This website is exclusively an invitation to the **Sanding celebration**. Do not show the other wedding events as RSVP choices or collect attendance for them.
 3. One representative submits one RSVP for the whole family/group attending Sanding.
 4. Collect one total attendee count for that family/group. Do not collect per-event counts. `attending` is 1 to max; `declined` is 0.
    - `/main` (`internal`): maximum 10 pax.
    - Clean route (`external`): maximum 2 pax.
+   - `/single` (`external`): maximum 1 pax.
    - The server enforces the limit from the public route selector; the UI limit is a convenience.
    - The selected `guestType` is stored on the RSVP.
 5. An absent RSVP means no response has been recorded; it does not mean declined.

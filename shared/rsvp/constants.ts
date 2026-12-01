@@ -7,11 +7,12 @@ export type GuestType = (typeof GUEST_TYPES)[number];
 export const RSVP_STATUSES = ["attending", "declined"] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 
-/** Approved by the owner: internal (/main) 10, external (clean route) 2. */
+/** Default limits by guest type; the public /single mode has its own lower limit. */
 export const MAX_ATTENDEES: Record<GuestType, number> = {
   internal: 10,
   external: 2,
 };
+export const SINGLE_MAX_ATTENDEES = 1;
 
 // Technical bounds (not business rules): see docs/OPEN_DECISIONS.md D-26.
 export const FAMILY_NAME_MIN = 2;

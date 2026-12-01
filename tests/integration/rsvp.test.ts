@@ -23,6 +23,7 @@ describe("POST /api/rsvp/config", () => {
   it("returns 10 for /main and 2 otherwise, in an identical shape", async () => {
     const cases = [
       [{ mainLink: true }, 10],
+      [{ singleLink: true }, 1],
       [{}, 2],
       [{ invite: "old-code-no-longer-used" }, 2],
     ] as const;
@@ -71,6 +72,12 @@ describe("POST /api/rsvp: accepted submissions", () => {
     expect((await rsvps())[0]?.guestType).toBe("internal");
   });
 
+  it("stores a single-link RSVP as external", async () => {
+    const res = await postJson(rsvpRoute, family({ attendeeCount: 1, singleLink: true }));
+    expect(res.status).toBe(201);
+    expect((await rsvps())[0]).toMatchObject({ attendeeCount: 1, guestType: "external" });
+  });
+
   it("stores a declined RSVP explicitly with zero attendees", async () => {
     const res = await postJson(rsvpRoute, family({ status: "declined", attendeeCount: 0 }));
     expect(res.status).toBe(201);
@@ -85,8 +92,18 @@ describe("POST /api/rsvp: accepted submissions", () => {
 });
 
 describe("POST /api/rsvp: limits come from the public link selector", () => {
+  it("rejects conflicting selectors for config and submission", async () => {
+    const selectors = { mainLink: true, singleLink: true };
+    const config = await postJson(configRoute, selectors, freshIp(), "/api/rsvp/config");
+    const submission = await postJson(rsvpRoute, family(selectors));
+    expect(config.status).toBe(400);
+    expect(submission.status).toBe(400);
+    expect(await rsvps()).toHaveLength(0);
+  });
+
   it.each([
     ["clean link, 3 attendees", {}, 3],
+    ["/single link, 2 attendees", { singleLink: true }, 2],
     ["/main link, 11 attendees", { mainLink: true }, 11],
     ["retired invite, 3 attendees", { invite: "old-code-no-longer-used" }, 3],
     ["client-sent guestType internal, 5 attendees", { guestType: "internal" }, 5],
@@ -96,7 +113,7 @@ describe("POST /api/rsvp: limits come from the public link selector", () => {
     expect(res.status).toBe(400);
     const body = await json(res);
     expect(body.error?.code).toBe("ATTENDEE_LIMIT_EXCEEDED");
-    expect(body.error?.message).toMatch(/^The maximum is (2|10) attendees\.$/);
+    expect(body.error?.message).toMatch(/^The maximum is (1 attendee|(?:2|10) attendees)\.$/);
     expect(await rsvps()).toHaveLength(0);
   });
 

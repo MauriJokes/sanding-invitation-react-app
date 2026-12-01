@@ -167,6 +167,29 @@ describe("public /main link", () => {
   });
 });
 
+describe("public /single link", () => {
+  it("displays and submits only one attendee using the single selector", async () => {
+    const calls = server(createdReply("attending", 1));
+    render(wrap(<RsvpSection singleLink />));
+    await formReady();
+    expect(configCalls(calls)[0]?.body).toEqual({ singleLink: true });
+    expect(screen.getByText(ms.max(1))).toBeTruthy();
+    expect(shownCount()).toBe("1");
+    expect((plus() as HTMLButtonElement).disabled).toBe(true);
+    expect((minus() as HTMLButtonElement).disabled).toBe(true);
+    fill("Ahmad");
+    submit();
+    await screen.findByText(ms.successTitle);
+    expect(rsvpCalls(calls)[0]?.body).toEqual({
+      familyGroupName: "Ahmad",
+      phoneNumber: PHONE_E164,
+      status: "attending",
+      attendeeCount: 1,
+      singleLink: true,
+    });
+  });
+});
+
 describe("validation in the browser", () => {
   it("blocks an empty name, explains why, links the message to the field and focuses it", async () => {
     const calls = server(createdReply("attending", 1));

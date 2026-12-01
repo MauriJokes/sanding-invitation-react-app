@@ -39,16 +39,23 @@ const phoneNumber = z
  * Whether `attendeeCount` is allowed depends on the server-verified guest type, so it is
  * range-checked by the service, not here.
  */
+const linkSelectors = {
+  mainLink: z.boolean().optional(),
+  singleLink: z.boolean().optional(),
+};
+
+const selectorsAreCompatible = (input: { mainLink?: boolean; singleLink?: boolean }) =>
+  !(input.mainLink && input.singleLink);
+
 export const rsvpRequestSchema = z.object({
   familyGroupName,
   phoneNumber,
   status: z.enum(RSVP_STATUSES),
   attendeeCount: z.number().int().min(0).max(100),
-  mainLink: z.boolean().optional(),
-});
+  ...linkSelectors,
+}).refine(selectorsAreCompatible, { message: "Only one link selector may be used." });
 export type RsvpRequest = z.infer<typeof rsvpRequestSchema>;
 
-export const rsvpConfigRequestSchema = z.object({
-  mainLink: z.boolean().optional(),
-});
+export const rsvpConfigRequestSchema = z.object(linkSelectors)
+  .refine(selectorsAreCompatible, { message: "Only one link selector may be used." });
 export type RsvpConfigRequest = z.infer<typeof rsvpConfigRequestSchema>;

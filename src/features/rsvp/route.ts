@@ -10,6 +10,9 @@ interface UrlHistory {
 export const isMainLinkPath = (pathname: string): boolean =>
   pathname === "/main" || pathname === "/main/";
 
+export const isSingleLinkPath = (pathname: string): boolean =>
+  pathname === "/single" || pathname === "/single/";
+
 /** Removes the retired invite parameter from old links without using it to select an RSVP limit. */
 export function stripLegacyInviteFromUrl(
   location: UrlLocation,

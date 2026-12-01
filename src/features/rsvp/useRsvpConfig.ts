@@ -11,9 +11,9 @@ export type RsvpConfigState =
     };
 
 /**
- * Asks the server which limit applies. The public /main route selects the 10-pax mode without a code.
+ * Asks the server which limit applies for the public route selector.
  */
-export function useRsvpConfig(mainLink = false): {
+export function useRsvpConfig(mainLink = false, singleLink = false): {
   state: RsvpConfigState;
   /** `silent` keeps the current form on screen while the limit is refreshed. */
   reload: (options?: { silent?: boolean }) => void;
@@ -24,7 +24,7 @@ export function useRsvpConfig(mainLink = false): {
   useEffect(() => {
     const controller = new AbortController();
     void (async () => {
-      const result = await fetchRsvpConfig(mainLink, controller.signal);
+      const result = await fetchRsvpConfig(mainLink, controller.signal, singleLink);
       if (controller.signal.aborted) return;
       if (!result.ok) {
         setState({ status: "error" });
@@ -37,7 +37,7 @@ export function useRsvpConfig(mainLink = false): {
       });
     })();
     return () => controller.abort();
-  }, [mainLink, nonce]);
+  }, [mainLink, singleLink, nonce]);
 
   const reload = useCallback((options?: { silent?: boolean }) => {
     if (!options?.silent) setState({ status: "loading" });

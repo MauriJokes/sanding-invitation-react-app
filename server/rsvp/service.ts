@@ -2,6 +2,7 @@ import type { ObjectId } from "mongodb";
 import { isRsvpOpen } from "../../shared/config/event.js";
 import {
   MAX_ATTENDEES,
+  SINGLE_MAX_ATTENDEES,
   type RsvpConfigRequest,
   type RsvpConfigResponse,
   type RsvpRequest,
@@ -19,13 +20,21 @@ export interface RsvpDeps {
   afterInsert?: (id: ObjectId, doc: RsvpDocument) => Promise<unknown>;
 }
 
+function selectedRsvpMode(input: RsvpConfigRequest) {
+  const guestType = input.mainLink ? "internal" : "external";
+  return {
+    guestType,
+    maxAttendees: input.singleLink ? SINGLE_MAX_ATTENDEES : MAX_ATTENDEES[guestType],
+  } as const;
+}
+
 /** Tells the form which limit applies. Never reveals more than the number. */
 export function getRsvpConfig(
   input: RsvpConfigRequest,
   deps: Pick<RsvpDeps, "now">,
 ): RsvpConfigResponse {
-  const guestType = input.mainLink ? "internal" : "external";
-  return { maxAttendees: MAX_ATTENDEES[guestType], rsvpOpen: isRsvpOpen(deps.now) };
+  const { maxAttendees } = selectedRsvpMode(input);
+  return { maxAttendees, rsvpOpen: isRsvpOpen(deps.now) };
 }
 
 export async function submitRsvp(input: RsvpRequest, deps: RsvpDeps): Promise<RsvpSubmittedResponse> {
@@ -33,8 +42,7 @@ export async function submitRsvp(input: RsvpRequest, deps: RsvpDeps): Promise<Rs
     throw new AppError("RSVP_CLOSED", 409, "RSVP is now closed.");
   }
 
-  const guestType = input.mainLink ? "internal" : "external";
-  const max = MAX_ATTENDEES[guestType];
+  const { guestType, maxAttendees: max } = selectedRsvpMode(input);
 
   if (input.status === "declined") {
     if (input.attendeeCount !== 0) {
@@ -43,7 +51,7 @@ export async function submitRsvp(input: RsvpRequest, deps: RsvpDeps): Promise<Rs
   } else if (input.attendeeCount < 1) {
     throw new AppError("VALIDATION_ERROR", 400, "Please check your responses.", { fields: ["attendeeCount"] });
   } else if (input.attendeeCount > max) {
-    throw new AppError("ATTENDEE_LIMIT_EXCEEDED", 400, `The maximum is ${max} attendees.`, {
+    throw new AppError("ATTENDEE_LIMIT_EXCEEDED", 400, `The maximum is ${max} ${max === 1 ? "attendee" : "attendees"}.`, {
       fields: ["attendeeCount"],
     });
   }

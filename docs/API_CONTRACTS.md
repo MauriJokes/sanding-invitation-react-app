@@ -41,7 +41,7 @@ There is no events endpoint. Public event details are typed configuration in `sh
 
 ## POST /api/rsvp
 
-Public, rate-limited, insert-only endpoint. No per-guest token, login, or group lookup is required. `mainLink: true` selects the internal attendee limit; `mainLink` is the public selector used by `/main`, not an access-control secret. A legacy `invite` field is ignored and cannot select a limit. The client never sends `guestType` or a numeric limit.
+Public, rate-limited, insert-only endpoint. No per-guest token, login, or group lookup is required. `mainLink: true` selects 10 and internal; `singleLink: true` selects 1 and external. With neither, the limit is 2 and the type external. These selectors are public, not access-control secrets. A legacy `invite` field is ignored. The client never sends `guestType` or a numeric limit.
 
 Example requests (overall RSVP for the Sanding celebration):
 
@@ -59,7 +59,8 @@ Server validation:
 - Generate the canonical group key on the server; never trust a client-supplied key.
 - Ignore unknown legacy fields such as `invite`; they do not select a guest type or limit.
 - `mainLink` is an optional boolean set by the browser only when its path is `/main`; when true it selects `internal`. This intentionally grants the higher limit to anyone who can construct a request with that field, so it is convenience routing, not authorization.
-- Validate status and attendee count: `attending` is 1 to the maximum for the derived `guestType` (internal 10, external 2); `declined` must be 0. Exceeding the limit returns `400` with code `ATTENDEE_LIMIT_EXCEEDED` and a message stating only the applicable maximum; attending with 0, or declining with a non-zero count, returns `400 VALIDATION_ERROR`.
+- `singleLink` is an optional boolean set by the browser for `/single`; when true it selects a 1-pax limit and `external`. Both selectors true is invalid.
+- Validate status and attendee count: `attending` is 1 to the selected link's maximum (1, 2 or 10); `declined` must be 0. Exceeding the limit returns `400` with code `ATTENDEE_LIMIT_EXCEEDED` and a message stating only the applicable maximum; attending with 0, or declining with a non-zero count, returns `400 VALIDATION_ERROR`.
 - Enforce the RSVP deadline server-side (closed returns `409` with code `RSVP_CLOSED`).
 - Insert only; do not upsert or update an existing RSVP.
 - Enforce duplicate protection with a unique database index and handle concurrent duplicate-key errors.
@@ -84,7 +85,7 @@ Returns only the applicable limit and whether RSVP is open:
 { "maxAttendees": 2, "rsvpOpen": true }
 ```
 
-`mainLink: true` returns `10`; an absent or false selector returns `2`. Do not log request bodies.
+`mainLink: true` returns `10`; `singleLink: true` returns `1`; absent or false selectors return `2`. Both selectors true is invalid. Do not log request bodies.
 
 ## GET /api/guestbook
 

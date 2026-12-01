@@ -45,9 +45,9 @@ export const errorReply = (status: number, code: string, fields?: string[]): Rep
   json: { data: null, error: { code, message: "ignored by the UI", ...(fields ? { fields } : {}) } },
 });
 
-/** Config answers 10 when the public /main selector is used, like the real server. */
+/** Config answers with the selected public link's limit, like the real server. */
 export const serverConfig = (call: Call): Reply =>
-  configReply(call.body.mainLink === true ? 10 : 2);
+  configReply(call.body.singleLink === true ? 1 : call.body.mainLink === true ? 10 : 2);
 
 export const rsvpCalls = (calls: Call[]) => calls.filter((c) => c.path === "/api/rsvp");
 export const configCalls = (calls: Call[]) => calls.filter((c) => c.path === "/api/rsvp/config");

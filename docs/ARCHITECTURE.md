@@ -33,7 +33,7 @@ Must not contain:
 ### Vercel Functions
 Responsible for:
 - Input validation.
-- Invite-code verification or the public `/main` selector (derives `guestType`).
+- Public link selectors determine the RSVP limit and derived `guestType`; they are not access control.
 - RSVP eligibility and deadline enforcement.
 - MongoDB reads and writes.
 - Guestbook validation and retrieval.
@@ -140,7 +140,7 @@ Implementation conventions (M2):
 - `server/config/env.ts` validates configuration per feature group (database, Sheets, security) with Zod when the feature first needs it. Errors list variable names only.
 - `GET /api/health` returns `{ status, rsvpOpen }` and reads no secrets.
 - `server/http/route.ts` (`jsonPostRoute`) is the shared pipeline for public JSON POST routes (method, bounded body, Zod, rate limit, handler, error mapping); see `API_CONTRACTS.md`. `api/rsvp/config.ts` and `api/rsvp/index.ts` are thin: they pick a schema, a rate-limit policy and call `server/rsvp/service.ts`.
-- RSVP rules live in `server/rsvp/` (`canonical.ts`, `repository.ts` insert-only with duplicate-key translation, `service.ts` deadline, limits and mapping). The public `/main` selector selects the 10-pax mode by owner decision D-39; it is not access control. Services take a repository and `now` as arguments, so rules are unit-tested with a fake repository and the real database behaviour is integration-tested.
+- RSVP rules live in `server/rsvp/` (`canonical.ts`, `repository.ts` insert-only with duplicate-key translation, `service.ts` deadline, limits and mapping). The public `/main` and `/single` selectors select 10 and 1 pax respectively (D-39, D-40); they are not access control. Services take a repository and `now` as arguments, so rules are unit-tested with a fake repository and the real database behaviour is integration-tested.
 
 Use the Vercel-supported function entry-point conventions for the selected project configuration. Confirm the current Vercel runtime and TypeScript conventions before implementation.
 
@@ -194,11 +194,11 @@ No scheduled function, sync-state collection or internal sync route exists.
 
 ### Browser structure (M4)
 
-- `src/features/rsvp/`: `route.ts` (detects `/main` and removes the retired `?invite=` parameter), `api.ts` (typed `fetch` client that validates every response by hand and returns `ok`, a typed API error, or "no usable answer"), `useRsvpConfig.ts` (asks the server for the limit), `RsvpSection.tsx` (form, states, confirmation).
+- `src/features/rsvp/`: `route.ts` (detects `/main` and `/single` and removes the retired `?invite=` parameter), `api.ts` (typed `fetch` client that validates every response by hand and returns `ok`, a typed API error, or "no usable answer"), `useRsvpConfig.ts` (asks the server for the limit), `RsvpSection.tsx` (form, states, confirmation).
 - `src/features/guestbook/` (same shape as the RSVP feature: `api.ts`, `useGuestbookList.ts`, `GuestbookSection.tsx`). `src/lib/http.ts` is the shared same-origin JSON transport with by-hand response validation; `src/components/formStyles.ts` holds the shared form classes.
 - `src/i18n/`: typed Malay/English strings and a small provider. The browser imports only `shared/rsvp/constants.ts`, never the Zod schemas, so Zod stays out of the browser bundle (about 74 kB gzipped JS in total).
 - **Hardened against page rewriting.** Chrome's translator (and some extensions) replace text nodes with `<font>` wrappers. React then fails with an `insertBefore`/`removeChild` `NotFoundError` when it adds or removes a node next to bare text, and unmounts the whole page, leaving only the navy body background (an M4 bug found on the Vercel preview). Rules: never conditionally render a node beside bare text (render it always and hide it with CSS, or give the text its own element); `index.html` sets `translate="no"`; `ErrorBoundary` + `CrashNotice` in `main.tsx` replace a crashed page with a reload message in both languages; `tests/unit/rsvp/RsvpSection.test.tsx` simulates a translator.
-- `main.tsx` resolves the public `/main` selector and strips any retired invite parameter before rendering.
+- `main.tsx` resolves the public link selector and strips any retired invite parameter before rendering.
 
 ### Local development and tests
 

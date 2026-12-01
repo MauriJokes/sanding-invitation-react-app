@@ -5,10 +5,10 @@ The product-access and RSVP decisions below are confirmed. Remaining rows concer
 | ID | Decision | Current status / required input |
 |---|---|---|
 | D-01 | Website access | **Confirmed:** fully public, non-personalised invitation website. |
-| D-02 | RSVP identity/access | **Confirmed:** no personalised links, per-guest invitation codes, tokens, or guest login. The later owner decision removes the shared invite-code exception; `/main` is the only link-mode selector for the higher limit (D-39). |
+| D-02 | RSVP identity/access | **Confirmed:** no personalised links, per-guest invitation codes, tokens, or guest login. `/main` and `/single` are public convenience selectors, not access control (D-39, D-40). |
 | D-03 | RSVP granularity | **Confirmed:** one submission per family/group, submitted by one representative; record total attendee count, not individual guest responses. |
 | D-04 | Duplicate handling | **Confirmed:** do not support edits. Detect repeat submissions for the same family/group and reject/ignore them; do not overwrite the first accepted response. Define a reliable group identifier before implementation (recommended: family/group name normalised for case and whitespace, with a review process for ambiguous matches). |
-| D-05 | Maximum attendee count | **Confirmed:** internal 10 pax; external 2 pax (see D-20), shown with a stepper (the prototype the owner approved). Counts are bounded in the UI and on the server. |
+| D-05 | Maximum attendee count | **Confirmed:** `/main` 10 pax, clean link 2 pax, `/single` 1 pax (D-40), shown with a stepper and bounded in the UI and on the server. |
 | D-06 | Event-specific RSVP | **Confirmed:** one overall RSVP for the Sanding celebration only. No per-event data. |
 | D-07 | Event list and eligibility | **Confirmed:** single event, Walimatulurus, 2026-12-28, arrival 19:15 (end time intentionally not published; no parking/arrival text), The Rizqun International Hotel, Songket Ballroom. End time unknown (leave unset). All guests are invited. |
 | D-08 | RSVP deadline | **Placeholder:** 2026-12-20 23:59 `Asia/Brunei` in typed config, marked `TODO(owner)`. Owner to confirm with family. |
@@ -27,7 +27,7 @@ The product-access and RSVP decisions below are confirmed. Remaining rows concer
 | D-21 | Invite transport to the config endpoint | **Superseded:** there is no invite-code transport; `/api/rsvp/config` accepts the public `/main` selector only. |
 | D-22 | Rate limiting | **Confirmed:** MongoDB TTL collection keyed by salted-SHA-256 hashed IP (`RATE_LIMIT_SALT`). |
 | D-23 | Hosting plan | **Confirmed:** Vercel Hobby. No cron jobs. |
-| D-24 | Attendee count rule | **Confirmed:** `attending` is 1 to max (internal 10, external 2); `declined` is 0. |
+| D-24 | Attendee count rule | **Confirmed:** `attending` is 1 to the link-mode maximum (10, 2 or 1); `declined` is 0. |
 | D-25 | Invitation title | **Confirmed:** display the event title from `shared/config/event.ts`. It was "Walimatulurus"; the owner has since changed it to "Walimatul Urus" (2026-11-16). |
 | D-26 | Technical bounds (agent defaults, owner may override) | Family/group name 2 to 100 characters with no control or zero-width characters; request body up to 4 KB; rate limits per hashed IP per 10 minutes: RSVP 10, config 30. These are abuse and data-integrity guards, not business rules. |
 | D-27 | RSVP UI defaults (agent defaults, owner may override) | The count starts at 1. The language starts in Malay and is not remembered between visits. The browser does not remember that a family already submitted (the server rejects duplicates). After a failed or unanswered submission the guest keeps their details and can retry; if the same submission then comes back as a duplicate, the message says the earlier attempt may have gone through. Drafted error and confirmation copy is in `docs/UI_COPY.md` and awaits proofreading. |
@@ -45,8 +45,8 @@ Because the site is intentionally public and has no personalised invite link or 
 
 ## Guardrails
 
-- The invitation website and RSVP form are public; do not introduce access tokens or guest accounts. `/main` is the only public link differentiation.
-- Never trust the client-displayed limit; the server computes the maximum from the explicitly public `/main` selector or the clean-link default.
+- The invitation website and RSVP form are public; do not introduce access tokens or guest accounts. `/main` and `/single` are public link differentiations.
+- Never trust the client-displayed limit; the server computes the maximum from the public link selector or the clean-link default.
 - Do not expose the RSVP list or guest personal data to public visitors.
 - Do not provide an edit or update endpoint. A correction process, if ever needed, is handled by the couple outside the public form.
 - Enforce attendee-count bounds and duplicate checks on the server.
@@ -57,3 +57,4 @@ Because the site is intentionally public and has no personalised invite link or 
 | D-37 | Guestbook as a slider with a pop-up form | **Confirmed by owner (2026-11-16):** the wishes list is replaced by a slider (Embla Carousel, `embla-carousel-react`) with auto-play and a pop-up for the form. The reference design's likes, relationship chips, emoji picker and wish total were not adopted (no data or endpoints for them). See `DESIGN_SYSTEM.md` §5e. |
 | D-38 | Guestbook name required | **Confirmed by owner (2026-11-16):** the guestbook name is required (1 to 60 characters, enforced in the browser and by the API) so the couple always know who wrote a wish. The "send anonymously" checkbox is kept but means "send privately": the wish and name are saved and mirrored to Sheets for the couple and never shown publicly. Public wishes show the name. A blank or missing name is rejected with `400 VALIDATION_ERROR`. |
 | D-39 | Public short RSVP link | **Confirmed by owner (2026-11-30; later owner update):** keep the existing Vercel domain and use `/main` as a clean public link that displays and enforces the 10-pax limit. No invite code is required or supported. This is intentionally not access control: anyone who knows `/main` can use the internal limit, and the API's corresponding `mainLink` selector is public. |
+| D-40 | Public single RSVP link | **Confirmed by owner (2026-12-01):** `/single` selects a 1-pax maximum and stores RSVPs as `external`; `/` remains 2 and `/main` remains 10. The link is public and does not prevent guests from using the other modes. Display `#IZaboutDAMtime` below the wishes cards. |

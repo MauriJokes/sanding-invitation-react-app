@@ -99,11 +99,11 @@ const stepButtonClass =
   "min-h-14 text-[1.8rem] text-navy hover:bg-navy/5 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent";
 
 /**
- * One public RSVP for the whole family/group, Walimatulurus only. `/main` selects the public 10-person limit.
+ * One public RSVP for the whole family/group, Walimatulurus only.
  */
-export function RsvpSection({ mainLink = false }: { mainLink?: boolean }) {
+export function RsvpSection({ mainLink = false, singleLink = false }: { mainLink?: boolean; singleLink?: boolean }) {
   const { t, locale } = useI18n();
-  const { state: config, reload } = useRsvpConfig(mainLink);
+  const { state: config, reload } = useRsvpConfig(mainLink, singleLink);
 
   const [name, setName] = useState("");
   const [phoneCountry, setPhoneCountry] = useState<PhoneCountryCode>(
@@ -185,6 +185,7 @@ export function RsvpSection({ mainLink = false }: { mainLink?: boolean }) {
       status,
       attendeeCount: status === "declined" ? 0 : shownCount,
       mainLink,
+      singleLink,
     };
     const attemptKey = JSON.stringify(payload);
 

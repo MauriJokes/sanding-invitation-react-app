@@ -32,9 +32,10 @@ This is the single source of truth for the Sanding invitation page and its RSVP 
 - Attendee count: **One total number for the family/group**, not separate counts per event
 - RSVP deadline date: 2026-12-20 (**placeholder; owner to confirm with family**)
 - RSVP deadline time: 23:59 venue local time, open through 23:59:59 (**placeholder**)
-- Guest type: **external** (default, clean link) or **internal** (public `/main` route)
+- Guest type: **external** (clean link or `/single`) or **internal** (public `/main` route)
 - External family link: `https://<site-domain>/` (no parameter)
 - Public short RSVP link: `https://<site-domain>/main` (10-pax limit; not access control)
+- Single RSVP link: `https://<site-domain>/single` (1-pax limit; external, not access control)
 - Maximum attendees per internal family/group: 10 pax
 - Maximum attendees per external family/group: 2 pax
 - Can a family submit a declined response?: YES
@@ -65,7 +66,7 @@ The supplied opening line ("Dengan izin Allah S.W.T dan rahmatnya, kami:" / "By 
 - [ ] Event names are consistent across Malay and English.
 - [ ] Venue address and map URL are tested.
 - [ ] RSVP deadline placeholder (2026-12-20 23:59) is replaced with the confirmed value.
-- [x] Maximum attendee count is agreed (internal 10 pax, external 2 pax).
+- [x] Maximum attendee count is agreed (`/main` 10 pax, clean link 2 pax, `/single` 1 pax).
 - [ ] RSVP form makes clear that the response covers the whole family/group (the owner removed the separate "Sanding only" note on 2026-11-16; the page presents only this one event).
 - [ ] The form collects one total attendee count, not per-event attendance.
-- [ ] The form shows the correct maximum (10 on `/main`, otherwise 2).
+- [ ] The form shows the correct maximum (1 on `/single`, 2 on `/`, 10 on `/main`).

@@ -26,12 +26,12 @@ Allow one representative to submit an RSVP for the entire family/group through t
 
 ### Requirements
 - The RSVP form is publicly accessible; no login, invitation token, personalised link, or group lookup is required.
-- Two audiences share one site. The clean URL uses the external limit (max 2 pax); the public `/main` path selects the internal limit (max 10 pax).
+- Three public links share one site: `/single` allows 1 pax, the clean URL allows 2, and `/main` allows 10. The first two store `external`, the latter `internal`.
 - The retired `invite` query parameter is ignored and removed from old URLs; it is not stored, sent to the API, or used to select a limit.
-- `POST /api/rsvp/config` (see API contract) returns the maximum for the public `/main` selector so the form can show the correct limit.
-- `POST /api/rsvp` receives the public `/main` selector; the server applies the 10-pax limit when it is true. This selector intentionally makes the 10-pax limit public. The server never accepts a client-supplied `guestType` or numeric limit.
+- `POST /api/rsvp/config` returns the maximum for the public link selector so the form can show the correct limit.
+- `POST /api/rsvp` receives the public link selector; the server applies the applicable 1-, 2- or 10-pax limit. These selectors are not authorization. The server never accepts a client-supplied `guestType` or numeric limit.
 - Collect the family/group name, a contact phone number (a Brunei +673 or Malaysia +60 number chosen with a flag dropdown, Brunei by default, followed by the national number, e.g. `812 3456`; owner decision D-36) and the total number of attendees.
-- Configure a maximum attendee count per guest type (`internal` = 10, `external` = 2) and enforce it in both the UI and server-side validation. The public `/main` path selects `internal`.
+- Enforce the selected link's maximum in both the UI and server-side validation. `/single` stores `external` despite its lower limit.
 - The form shows the applicable maximum and does not reveal the other guest type's limit.
 - Store the selected `guestType` on the RSVP.
 - Accept one submission per canonical family/group identifier.
@@ -58,7 +58,7 @@ A public anonymous form cannot reliably identify a household if the submitter ch
 ### Acceptance criteria
 - A representative can submit the RSVP for the family/group in one form.
 - The total attendee count is stored accurately.
-- A clean-link RSVP cannot exceed 2 attendees; a `/main` RSVP cannot exceed 10, in both UI and API.
+- `/single` cannot exceed 1 attendee, the clean link cannot exceed 2 and `/main` cannot exceed 10, in both UI and API.
 - The stored RSVP records its derived `guestType`.
 - Only one accepted RSVP exists for each canonical family/group.
 - A duplicate does not overwrite the original response.
@@ -74,6 +74,7 @@ Allow visitors to share wedding wishes and read previously submitted messages
 
 ### Requirements
 - Show the wishes as a slider, one wish at a time with the neighbours faded at the edges, newest first. Arrows, swipe, drag and arrow keys move it; a counter and progress line show the position. There is no list and no "Load more" button: older pages are fetched with the cursor as the guest nears the end.
+- Show `#IZaboutDAMtime` below the wishes cards.
 - Auto-play moves on after a time that fits the message (about 6 to 14 seconds), loops to the newest wish only when no older ones remain, and pauses while the guest hovers or drags, while the tab is hidden or the slider is off screen, and while the pop-up is open. There is no Play/Pause control. With reduced motion it continues automatically but changes wishes without sliding.
 - "Leave a wish" opens a modal pop-up (`<dialog>`) with a required display name, a "Send privately" checkbox and a required message field. Escape, the close button or a click outside closes it. After sending, the pop-up thanks the guest; closing it returns the slider to the newest wish when the wish was published.
 - Publish valid named submissions immediately; show them newest first.

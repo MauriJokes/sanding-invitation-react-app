@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { URL as NodeURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { mainLinkHtml } from "../../scripts/social-preview";
+import { linkHtml, mainLinkHtml } from "../../scripts/social-preview";
 import vercelConfig from "../../vercel.json";
 
 const html = readFileSync(
@@ -23,9 +23,11 @@ function metadata(page: string, property: string): string | null {
 describe("social previews", () => {
   it("provides complete, crawler-readable metadata for both RSVP links", () => {
     const main = mainLinkHtml(html);
+    const single = linkHtml(html, "single");
     expect(metadata(html, "og:url")).toBe(`${origin}/`);
     expect(metadata(main, "og:url")).toBe(`${origin}/main`);
-    for (const page of [html, main]) {
+    expect(metadata(single, "og:url")).toBe(`${origin}/single`);
+    for (const page of [html, main, single]) {
       expect(metadata(page, "og:type")).toBe("website");
       expect(metadata(page, "og:title")).toBe("Walimatul Urus Izyan & Adam");
       expect(metadata(page, "og:description")).toBe(
@@ -59,6 +61,9 @@ describe("social previews", () => {
       source: "/main/",
       destination: "/main/index.html",
     });
+    for (const source of ["/single", "/single/"]) {
+      expect(vercelConfig.rewrites).toContainEqual({ source, destination: "/single/index.html" });
+    }
   });
 
   it("ships a JPEG invitation preview", () => {

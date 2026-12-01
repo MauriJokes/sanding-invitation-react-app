@@ -44,6 +44,14 @@ describe("RSVP write-through", () => {
     expect(row[3]).toBe("internal");
   });
 
+  it("mirrors a /single guest as external with one attendee", async () => {
+    const res = await postJson(rsvpRoute, rsvp({ attendeeCount: 1, singleLink: true }));
+    expect(res.status).toBe(201);
+    expect((fakeSheets.rows("Family RSVP")[0] ?? []).slice(3, 6)).toEqual([
+      "external", "attending", 1,
+    ]);
+  });
+
   it("mirrors a declined RSVP with zero attendees", async () => {
     await postJson(rsvpRoute, rsvp({ status: "declined", attendeeCount: 0 }));
     expect((fakeSheets.rows("Family RSVP")[0] ?? []).slice(4, 6)).toEqual(["declined", 0]);

@@ -288,7 +288,7 @@ export const strings: Record<Lang, Strings> = {
     statusAttending: "Attending",
     statusDeclined: "Not attending",
     countLabel: "Total attendees",
-    max: (n) => `Maximum ${n} people.`,
+    max: (n) => `Maximum ${n} ${n === 1 ? "person" : "people"}.`,
     deadline: (date) => `RSVP closes on ${date}.`,
     send: "Send RSVP",
 

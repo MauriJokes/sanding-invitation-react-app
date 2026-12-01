@@ -24,7 +24,7 @@
 - Never prefix secrets with Vite's public `VITE_` variable convention.
 - Never bundle server modules into browser code.
 - Do not expose guest lists through public endpoints.
-- Enforce family/group duplicate checks, attendee-count bounds (internal 10, external 2), and RSVP deadlines on the server. Owner-approved exception (D-39): `/main` is a public selector for the 10-pax limit, so it and the corresponding API field are not access control; anyone can use or reproduce them. Never log query strings, and set `Referrer-Policy: no-referrer`.
+- Enforce family/group duplicate checks, attendee-count bounds (`/single` 1, clean link 2, `/main` 10), and RSVP deadlines on the server. Owner-approved exception (D-39, D-40): both link selectors and their API fields are public convenience settings, not access control; anyone can use or reproduce them. Never log query strings, and set `Referrer-Policy: no-referrer`.
 - Rate-limit public RSVP and guestbook writes and the config endpoint using the MongoDB TTL collection with salted-SHA-256 hashed IPs; never store or log raw IPs.
 - Write to Sheets with `valueInputOption: RAW` to prevent formula injection.
 - Never return anonymous guestbook entries from any public endpoint.

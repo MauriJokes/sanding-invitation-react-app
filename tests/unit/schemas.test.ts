@@ -141,5 +141,12 @@ describe("rsvpConfigRequestSchema", () => {
     expect(rsvpConfigRequestSchema.parse({})).toEqual({});
     expect(rsvpConfigRequestSchema.parse({ invite: "abc", guestType: "internal" })).toEqual({});
     expect(rsvpConfigRequestSchema.parse({ mainLink: true })).toEqual({ mainLink: true });
+    expect(rsvpConfigRequestSchema.parse({ singleLink: true })).toEqual({ singleLink: true });
+  });
+
+  it("rejects conflicting link selectors in both endpoints", () => {
+    const both = { mainLink: true, singleLink: true };
+    expect(rsvpConfigRequestSchema.safeParse(both).success).toBe(false);
+    expect(rsvpRequestSchema.safeParse({ ...valid, ...both }).success).toBe(false);
   });
 });

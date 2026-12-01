@@ -27,6 +27,12 @@ describe("fetchRsvpConfig", () => {
     expect(calls[0]?.body).toEqual({ mainLink: true });
   });
 
+  it("uses the public /single selector", async () => {
+    const calls = mockFetch(() => configReply(1));
+    await fetchRsvpConfig(false, undefined, true);
+    expect(calls[0]?.body).toEqual({ singleLink: true });
+  });
+
   it("returns the validated config", async () => {
     mockFetch(() => configReply(2, false));
     expect(await fetchRsvpConfig()).toEqual({
@@ -80,6 +86,8 @@ describe("submitRsvp", () => {
     ]);
     await submitRsvp({ ...base, mainLink: true });
     expect(calls[1]?.body).toEqual({ ...base, mainLink: true });
+    await submitRsvp({ ...base, attendeeCount: 1, singleLink: true });
+    expect(calls[2]?.body).toEqual({ ...base, attendeeCount: 1, singleLink: true });
   });
 
   it("returns the confirmation", async () => {

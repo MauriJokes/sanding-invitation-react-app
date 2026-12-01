@@ -21,7 +21,7 @@
 
 ## 3. RSVP
 
-- [ ] The clean link allows up to 2 attendees; `/main` allows up to 10.
+- [ ] `/single` allows up to 1 attendee and stores `external`; the clean link allows up to 2 and `/main` up to 10.
 - [ ] A legacy `?invite=` parameter never grants the 10-pax limit and is removed from the address bar.
 - [ ] The server rejects over-limit counts for the selected public link mode, regardless of UI state; `/main` intentionally makes the 10-pax mode public.
 - [ ] The selected `guestType` is stored with the RSVP and appears in the Google Sheet.
@@ -39,6 +39,7 @@
 ## 4. Guestbook
 
 - [ ] Wishes are shown in a slider (no list); older wishes load as the guest nears the end.
+- [ ] `#IZaboutDAMtime` appears below the wishes cards.
 - [ ] Auto-play pauses on hover, drag, a hidden tab, an off-screen slider and an open pop-up. It continues with reduced motion but changes slides without a transition; there is no Play/Pause control.
 - [ ] The pop-up traps focus, closes with Escape, the close button and a click outside, and returns focus to its button.
 - [ ] A valid named message is stored and immediately visible.

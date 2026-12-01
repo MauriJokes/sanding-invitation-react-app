@@ -97,6 +97,9 @@ export function GuestbookSection() {
             />
           )}
         </div>
+        <p className="text-gold-bright mt-8 px-6 text-xl font-semibold">
+          #IZaboutDAMtime
+        </p>
       </div>
 
       <WishDialog open={dialogOpen} onClose={onClose} onSent={onSent} />
