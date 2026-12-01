@@ -363,7 +363,10 @@ export function RsvpSection({
                   nameError ? "border-burgundy border-2" : "border-slate"
                 }`}
               />
-              <p id={nameErrorId} className="text-burgundy mt-2 font-semibold">
+              <p
+                id={nameErrorId}
+                className="text-burgundy mt-2 text-sm font-semibold"
+              >
                 {nameError ? nameErrorText(t, nameError) : null}
               </p>
             </div>
@@ -413,7 +416,7 @@ export function RsvpSection({
               </div>
               <p
                 id={phoneNumberErrorId}
-                className="text-burgundy mt-2 font-semibold"
+                className="text-burgundy text-smfont-semibold mt-2"
               >
                 {phoneNumberError
                   ? phoneNumberErrorText(t, phoneNumberError)

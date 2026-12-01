@@ -191,7 +191,10 @@ function WishForm({ onSent, onClose, headingId }: WishFormProps) {
             }}
             className={`${inputClass} ${nameError ? "border-burgundy border-2" : "border-slate"}`}
           />
-          <p id={nameErrorId} className="text-burgundy mt-2 font-semibold">
+          <p
+            id={nameErrorId}
+            className="text-burgundy mt-2 text-sm font-semibold"
+          >
             {nameError
               ? nameError === "required"
                 ? t.guestbookNameRequired
@@ -253,7 +256,10 @@ function WishForm({ onSent, onClose, headingId }: WishFormProps) {
           >
             {`${message.length}/${MESSAGE_MAX}`}
           </span>
-          <p id={messageErrorId} className="text-burgundy mt-2 font-semibold">
+          <p
+            id={messageErrorId}
+            className="text-burgundy mt-2 text-sm font-semibold"
+          >
             {messageError ? messageErrorText(t, messageError) : null}
           </p>
         </div>
