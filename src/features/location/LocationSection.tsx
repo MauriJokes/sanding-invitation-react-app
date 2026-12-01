@@ -19,7 +19,7 @@ export function LocationSection() {
           alt={t.prayerOpening}
           width={700}
           height={272}
-          className="mx-auto my-6 block h-auto w-[clamp(6rem,27vw,8.5rem)] sm:w-[clamp(8rem,38vw,12rem)]"
+          className="mx-auto mb-6 block h-auto w-[clamp(6rem,27vw,8.5rem)] sm:w-[clamp(8rem,38vw,12rem)]"
         />
         <h2
           id="prayer-heading"

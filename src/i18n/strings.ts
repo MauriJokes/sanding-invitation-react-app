@@ -180,8 +180,7 @@ export const strings: Record<Lang, Strings> = {
     successTitle: "Terima kasih",
     successAttending:
       "Di atas keberangkatan Pengiran / kehadiran Pehin / Dato / Datin / Awang / Dayang / Tuan / Puan / Encik / Cik / ke Majlis tersebut, terlebih dahulu abis peramba / kaola / kami sekeluarga menjunjung kasih dan mengucapkan setinggi-tinggi penghargaan dan ribuan terima kasih.",
-    successDeclined:
-      "Terima kasih kerana memaklumkan kami. RSVP anda untuk Majlis Perkahwinan Izyan dan Adam telah diterima.",
+    successDeclined: "Terima kasih kerana memaklumkan kami.",
     successFinal:
       "RSVP anda untuk Majlis Perkahwinan Izyan dan Adam telah diterima. Jika anda perlu membuat pembetulan, sila hubungi Izyan atau Adam.",
     summaryFamily: "Nama Anda / Pasangan",
@@ -322,8 +321,7 @@ export const strings: Record<Lang, Strings> = {
     successTitle: "Thank you",
     successAttending:
       "For the gracious presence of Pengiran / attendance of Pehin / Dato / Datin / Awang / Dayang / Mr. / Mrs. / Ms. / at the aforementioned ceremony, we and our family would like to express our deepest gratitude and highest appreciation in advance.",
-    successDeclined:
-      "Thank you for letting us know. Your RSVP for Izyan and Adam's Wedding Ceremony has been received.",
+    successDeclined: "Thank you for letting us know.",
     successFinal:
       "Your RSVP for Izyan and Adam’s Wedding Ceremony has been received. If you need to make any adjustments, please contact Izyan or Adam.",
     summaryFamily: "Your name / partner's name",

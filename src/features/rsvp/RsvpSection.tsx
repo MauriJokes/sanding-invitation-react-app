@@ -101,7 +101,13 @@ const stepButtonClass =
 /**
  * One public RSVP for the whole family/group, Walimatulurus only.
  */
-export function RsvpSection({ mainLink = false, singleLink = false }: { mainLink?: boolean; singleLink?: boolean }) {
+export function RsvpSection({
+  mainLink = false,
+  singleLink = false,
+}: {
+  mainLink?: boolean;
+  singleLink?: boolean;
+}) {
   const { t, locale } = useI18n();
   const { state: config, reload } = useRsvpConfig(mainLink, singleLink);
 
