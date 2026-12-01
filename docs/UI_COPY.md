@@ -122,6 +122,8 @@ Source of truth: `src/i18n/strings.ts` (TypeScript enforces that both languages 
 | `guestbookPause` | Jeda slaid | Pause slides | draft |
 | `guestbookPlay` | Main slaid | Play slides | draft |
 | `guestbookSlideLabel` | Ucapan {position} daripada {total} | Wish {position} of {total} | draft |
+| `guestbookWishContent` | Ucapan tetamu | Guest wish | draft |
+| `guestbookScrollHint` | Skrol untuk membaca | Scroll to read | draft |
 | `crashTitle` | Maaf, sesuatu tidak kena. | Sorry, something went wrong. | draft |
 | `crashBody` | Halaman ini tidak dapat dipaparkan. Sila muat semula halaman. | This page could not be shown. Please reload the page. | draft |
 | `crashReload` | Muat semula | Reload | draft |

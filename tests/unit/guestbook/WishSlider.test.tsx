@@ -117,6 +117,56 @@ describe("controls", () => {
     }
   });
 
+  it("keeps a consistent postcard height and makes only the active content keyboard-scrollable", () => {
+    show({ entries: [entry(1, "x".repeat(500)), entry(2)] });
+    const firstCard = screen.getByRole("group", {
+      name: ms.guestbookSlideLabel(1, 2),
+    });
+    const secondCard = screen.getByRole("group", {
+      name: ms.guestbookSlideLabel(2, 2),
+    });
+    const first = within(firstCard);
+    const second = within(secondCard);
+    const message = first.getByRole("region", {
+      name: ms.guestbookWishContent,
+    });
+    const sender = first.getByRole("region", { name: ms.guestbookFrom });
+    expect(firstCard.querySelector("figure")?.className).toContain("h-[14rem]");
+    expect(secondCard.querySelector("figure")?.className).toContain(
+      "h-[14rem]",
+    );
+    expect(firstCard.querySelector("figure")?.className).toContain(
+      "sm:h-[24rem]",
+    );
+    expect(message.className).toContain("overflow-y-auto");
+    expect(sender.className).toContain("overflow-y-auto");
+    expect(message.tabIndex).toBe(0);
+    expect(sender.tabIndex).toBe(0);
+    expect(
+      second.getByRole<HTMLElement>("region", { name: ms.guestbookWishContent })
+        .tabIndex,
+    ).toBe(-1);
+    fireEvent.click(next());
+    expect(message.tabIndex).toBe(-1);
+    expect(
+      second.getByRole<HTMLElement>("region", { name: ms.guestbookWishContent })
+        .tabIndex,
+    ).toBe(0);
+  });
+
+  it("shows a scroll hint when the active message overflows", () => {
+    const scrollHeight = vi
+      .spyOn(HTMLElement.prototype, "scrollHeight", "get")
+      .mockReturnValue(200);
+    const clientHeight = vi
+      .spyOn(HTMLElement.prototype, "clientHeight", "get")
+      .mockReturnValue(100);
+    show();
+    expect(screen.getByText(ms.guestbookScrollHint)).toBeTruthy();
+    scrollHeight.mockRestore();
+    clientHeight.mockRestore();
+  });
+
   it("is a labelled carousel with a counter, a progress bar and arrows", () => {
     show();
     expect(region().getAttribute("aria-roledescription")).toBe("carousel");
@@ -279,6 +329,36 @@ describe("auto-play", () => {
     act(() => void embla.api?.emit("pointerUp"));
     wait(6000);
     expect(embla.api?.scrollNext).toHaveBeenCalledTimes(1);
+  });
+
+  it("pauses while keyboard focus is inside the carousel and resumes after it leaves", () => {
+    show();
+    const first = screen.getByRole("group", {
+      name: ms.guestbookSlideLabel(1, 3),
+    });
+    const message = within(first).getByRole<HTMLElement>("region", {
+      name: ms.guestbookWishContent,
+    });
+    act(() => message.focus());
+    wait(60_000);
+    expect(embla.api?.scrollNext).not.toHaveBeenCalled();
+    act(() => message.blur());
+    wait(6000);
+    expect(embla.api?.scrollNext).toHaveBeenCalledTimes(1);
+  });
+
+  it("focuses the active message on touch so auto-play stays paused while reading", () => {
+    show();
+    const first = screen.getByRole("group", {
+      name: ms.guestbookSlideLabel(1, 3),
+    });
+    const message = within(first).getByRole<HTMLElement>("region", {
+      name: ms.guestbookWishContent,
+    });
+    fireEvent.pointerDown(message, { pointerType: "touch" });
+    expect(document.activeElement).toBe(message);
+    wait(60_000);
+    expect(embla.api?.scrollNext).not.toHaveBeenCalled();
   });
 
   it("waits while something else has the guest's attention (the pop-up), then resumes", () => {

@@ -39,6 +39,8 @@
 ## 4. Guestbook
 
 - [ ] Wishes are shown in a slider (no list); older wishes load as the guest nears the end.
+- [ ] Postcards keep a consistent responsive height; long wishes and overflowing sender details are scrollable using touch and keyboard.
+- [ ] Auto-play pauses while focus is within the slider, including after touch interaction with postcard content.
 - [ ] `#IZaboutDAMtime` appears below the wishes cards.
 - [ ] Auto-play pauses on hover, drag, a hidden tab, an off-screen slider and an open pop-up. It continues with reduced motion but changes slides without a transition; there is no Play/Pause control.
 - [ ] The pop-up traps focus, closes with Escape, the close button and a click outside, and returns focus to its button.

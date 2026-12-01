@@ -78,6 +78,8 @@ export interface Strings {
   guestbookPause: string;
   guestbookPlay: string;
   guestbookSlideLabel: (position: number, total: number) => string;
+  guestbookWishContent: string;
+  guestbookScrollHint: string;
   guestbookPostcard: string;
   guestbookTo: string;
   guestbookFrom: string;
@@ -219,6 +221,8 @@ export const strings: Record<Lang, Strings> = {
     guestbookPlay: "Main slaid",
     guestbookSlideLabel: (position, total) =>
       `Ucapan ${position} daripada ${total}`,
+    guestbookWishContent: "Ucapan tetamu",
+    guestbookScrollHint: "Skrol untuk membaca",
     guestbookPostcard: "Ucapan Tetamu",
     guestbookTo: "Kepada",
     guestbookFrom: "Daripada",
@@ -360,6 +364,8 @@ export const strings: Record<Lang, Strings> = {
     guestbookPause: "Pause slides",
     guestbookPlay: "Play slides",
     guestbookSlideLabel: (position, total) => `Wish ${position} of ${total}`,
+    guestbookWishContent: "Guest wish",
+    guestbookScrollHint: "Scroll to read",
     guestbookPostcard: "Guest Wishes",
     guestbookTo: "To",
     guestbookFrom: "From",

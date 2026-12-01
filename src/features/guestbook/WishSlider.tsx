@@ -89,6 +89,9 @@ export function WishSlider({
   // const [playing, setPlaying] = useState(!reduced);
   const [hovered, setHovered] = useState(false);
   const [held, setHeld] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [messageOverflows, setMessageOverflows] = useState(false);
+  const messageRef = useRef<HTMLDivElement>(null);
 
   const total = entries.length;
   const many = total > 1;
@@ -117,25 +120,28 @@ export function WishSlider({
     };
   }, [api]);
 
-  // The track is as tall as the wish on screen, so one long wish does not leave a gap under every short one.
-  const [height, setHeight] = useState<number | undefined>();
-  const [settled, setSettled] = useState(false);
   useEffect(() => {
-    const node = api?.slideNodes()[selected];
+    const node = messageRef.current;
     if (!node) return;
-    const measure = () => setHeight(node.offsetHeight);
+    const measure = () =>
+      setMessageOverflows(node.scrollHeight > node.clientHeight);
     measure();
-    const frame = requestAnimationFrame(() => setSettled(true));
     const observer =
       typeof ResizeObserver === "undefined"
         ? undefined
         : new ResizeObserver(measure);
     observer?.observe(node);
+    window.addEventListener("resize", measure);
+    let active = true;
+    void document.fonts?.ready.then(() => {
+      if (active) measure();
+    });
     return () => {
-      cancelAnimationFrame(frame);
+      active = false;
       observer?.disconnect();
+      window.removeEventListener("resize", measure);
     };
-  }, [api, selected, total]);
+  }, [selected, entries]);
 
   const handledReset = useRef(resetSignal);
   useEffect(() => {
@@ -156,7 +162,13 @@ export function WishSlider({
 
   const running =
     // playing &&
-    many && inView && !pageHidden && !hovered && !held && !suspended;
+    many &&
+    inView &&
+    !pageHidden &&
+    !hovered &&
+    !held &&
+    !focused &&
+    !suspended;
   useEffect(() => {
     if (!api || !running) return;
     const id = setTimeout(
@@ -182,11 +194,15 @@ export function WishSlider({
         event.pointerType === "mouse" && setHovered(true)
       }
       onPointerLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setFocused(false);
+      }}
     >
       <div ref={viewportRef} className="overflow-hidden py-6">
         <div
-          className={`flex touch-pan-y touch-pinch-zoom items-start ${settled ? "transition-[height] duration-500 motion-reduce:transition-none" : ""}`}
-          style={{ height }}
+          className="flex touch-pan-y touch-pinch-zoom items-start"
           // aria-live={playing ? "off" : "polite"}
         >
           {entries.map((entry, index) => (
@@ -199,7 +215,7 @@ export function WishSlider({
             >
               <figure
                 data-active={index === selected}
-                className="bg-ivory text-navy border-gold-bright before:border-gold/60 relative flex min-h-64 flex-col rounded-[2px] border p-6 text-left opacity-50 shadow-[0_22px_40px_-26px_rgba(0,0,0,0.7)] transition duration-500 not-data-[active=true]:scale-[0.94] before:pointer-events-none before:absolute before:inset-1.5 before:border before:content-[''] data-[active=true]:opacity-100 motion-reduce:transition-none sm:min-h-72 sm:p-8"
+                className="bg-ivory text-navy border-gold-bright before:border-gold/60 relative flex h-[14rem] flex-col rounded-[2px] border p-4 text-left opacity-50 shadow-[0_22px_40px_-26px_rgba(0,0,0,0.7)] transition duration-500 not-data-[active=true]:scale-[0.94] before:pointer-events-none before:absolute before:inset-1.5 before:border before:content-[''] data-[active=true]:opacity-100 motion-reduce:transition-none sm:h-[24rem] sm:p-8"
               >
                 <div className="flex items-start justify-between gap-4">
                   <span className="text-gold-ink pt-1 text-[0.85rem] font-semibold tracking-[0.18em] uppercase">
@@ -210,29 +226,59 @@ export function WishSlider({
                     alt=""
                     width={1000}
                     height={1000}
-                    className="h-auto w-14 max-w-[25%] sm:w-16"
+                    className="h-auto w-10 max-w-[25%] sm:w-16"
                   />
                 </div>
-                <div className="mt-3 grid flex-1 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-                  <blockquote className="min-w-0 pr-3 text-[1.1rem] leading-[1.5] break-words whitespace-pre-wrap sm:pr-6 sm:text-[1.25rem]">
-                    {entry.message}
-                  </blockquote>
-                  <figcaption className="border-gold/70 flex min-w-0 flex-col justify-end gap-4 border-l pl-3 sm:pl-6">
-                    <div className="border-gold/70 border-b pb-2">
-                      <span className="text-gold-ink block text-[0.75rem] font-semibold tracking-[0.1em] uppercase">
-                        {t.guestbookTo}
-                      </span>
-                      <span className="block text-[1rem] leading-tight break-words">
-                        Izyan &amp; Adam
-                      </span>
+                <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+                  <div className="flex min-h-0 min-w-0 flex-col pr-3 sm:pr-6">
+                    <div
+                      ref={index === selected ? messageRef : undefined}
+                      role="region"
+                      aria-label={t.guestbookWishContent}
+                      tabIndex={index === selected ? 0 : -1}
+                      onPointerDown={(event) => {
+                        if (index === selected && event.pointerType !== "mouse")
+                          event.currentTarget.focus({ preventScroll: true });
+                      }}
+                      className="focus-visible:outline-navy min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-offset-2"
+                    >
+                      <blockquote className="text-[1.1rem] leading-[1.5] break-words whitespace-pre-wrap sm:text-[1.25rem]">
+                        {entry.message}
+                      </blockquote>
                     </div>
-                    <div className="border-gold/70 border-b pb-2">
-                      <span className="text-gold-ink block text-[0.75rem] font-semibold tracking-[0.1em] uppercase">
-                        {t.guestbookFrom}
-                      </span>
-                      <span className="block text-[1rem] leading-tight break-words">
-                        {entry.displayName}
-                      </span>
+                    {index === selected && messageOverflows && (
+                      <p className="text-gold-ink mt-2 text-[0.8rem] leading-tight">
+                        {t.guestbookScrollHint}
+                      </p>
+                    )}
+                  </div>
+                  <figcaption
+                    role="region"
+                    aria-label={t.guestbookFrom}
+                    tabIndex={index === selected ? 0 : -1}
+                    onPointerDown={(event) => {
+                      if (index === selected && event.pointerType !== "mouse")
+                        event.currentTarget.focus({ preventScroll: true });
+                    }}
+                    className="border-gold/70 focus-visible:outline-navy flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto overscroll-contain border-l pl-3 focus-visible:outline-2 focus-visible:outline-offset-2 sm:pl-6"
+                  >
+                    <div className="mt-auto">
+                      <div className="border-gold/70 border-b pb-2">
+                        <span className="text-gold-ink block text-[0.75rem] font-semibold tracking-[0.1em] uppercase">
+                          {t.guestbookTo}
+                        </span>
+                        <span className="block text-[1rem] leading-tight break-words">
+                          Izyan &amp; Adam
+                        </span>
+                      </div>
+                      <div className="border-gold/70 mt-2 border-b pb-2 sm:mt-4">
+                        <span className="text-gold-ink block text-[0.75rem] font-semibold tracking-[0.1em] uppercase">
+                          {t.guestbookFrom}
+                        </span>
+                        <span className="block text-[1rem] leading-tight break-words">
+                          {entry.displayName}
+                        </span>
+                      </div>
                     </div>
                   </figcaption>
                 </div>
