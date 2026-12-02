@@ -242,7 +242,7 @@ export function WishSlider({
                       }}
                       className="focus-visible:outline-navy min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
-                      <blockquote className="text-[1.1rem] leading-[1.5] break-words whitespace-pre-wrap sm:text-[1.25rem]">
+                      <blockquote className="text-sm leading-[1.5] break-words whitespace-pre-wrap md:text-lg">
                         {entry.message}
                       </blockquote>
                     </div>
