@@ -217,8 +217,8 @@ export function WishSlider({
                 data-active={index === selected}
                 className="bg-ivory text-navy border-gold-bright before:border-gold/60 relative flex h-[14rem] flex-col rounded-[2px] border p-4 text-left opacity-50 shadow-[0_22px_40px_-26px_rgba(0,0,0,0.7)] transition duration-500 not-data-[active=true]:scale-[0.94] before:pointer-events-none before:absolute before:inset-1.5 before:border before:content-[''] data-[active=true]:opacity-100 motion-reduce:transition-none sm:h-[24rem] sm:p-8"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="text-gold-ink pt-1 text-[0.85rem] font-semibold tracking-[0.18em] uppercase">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-gold-ink pl-2 text-[0.85rem] font-semibold tracking-[0.18em] uppercase">
                     {t.guestbookPostcard}
                   </span>
                   <img
