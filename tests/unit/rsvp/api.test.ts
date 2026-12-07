@@ -16,6 +16,7 @@ describe("fetchRsvpConfig", () => {
     const init = vi.mocked(fetch).mock.calls[0]?.[1];
     expect(init?.method).toBe("POST");
     expect(init?.credentials).toBe("same-origin");
+    expect(init?.cache).toBe("no-store");
     expect(new Headers(init?.headers).get("content-type")).toBe(
       "application/json",
     );
@@ -31,6 +32,20 @@ describe("fetchRsvpConfig", () => {
     const calls = mockFetch(() => configReply(1));
     await fetchRsvpConfig(false, undefined, true);
     expect(calls[0]?.body).toEqual({ singleLink: true });
+  });
+
+  it("retries a transient config request once", async () => {
+    let calls = 0;
+    mockFetch(() => {
+      calls++;
+      return calls === 1 ? new TypeError("offline") : configReply(10);
+    });
+
+    expect(await fetchRsvpConfig()).toEqual({
+      ok: true,
+      data: { maxAttendees: 10, rsvpOpen: true },
+    });
+    expect(calls).toBe(2);
   });
 
   it("returns the validated config", async () => {

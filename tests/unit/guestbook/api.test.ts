@@ -29,6 +29,7 @@ describe("fetchGuestbookPage", () => {
     const init = vi.mocked(fetch).mock.calls[0]?.[1];
     expect(init?.body).toBeUndefined();
     expect(init?.credentials).toBe("same-origin");
+    expect(init?.cache).toBe("no-store");
     expect(new Headers(init?.headers).get("content-type")).toBeNull();
   });
 
@@ -76,6 +77,22 @@ describe("fetchGuestbookPage", () => {
       ok: false,
       kind: "network",
     });
+  });
+
+  it("retries a transient GET once before reporting failure", async () => {
+    let calls = 0;
+    mockFetch(() => {
+      calls++;
+      return calls === 1
+        ? new TypeError("offline")
+        : pageReply([entry]);
+    });
+
+    expect(await fetchGuestbookPage(undefined)).toEqual({
+      ok: true,
+      data: { entries: [entry], nextCursor: null },
+    });
+    expect(calls).toBe(2);
   });
 
   it("reports an HTTP error with its code, and an offline browser as no usable answer", async () => {

@@ -21,36 +21,70 @@ export async function requestJson<T>(
   parse: (data: unknown) => T | undefined,
   signal?: AbortSignal,
 ): Promise<ApiResult<T>> {
-  try {
-    const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-    const response = await fetch(path, {
-      method,
-      headers: body === undefined ? {} : { "Content-Type": "application/json" },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      // Same-origin only: sends no cookie cross-site, but lets a protected Vercel preview recognise a signed-in
-      // team member. The app sets no cookies of its own, and the API never reads any.
-      credentials: "same-origin",
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    });
+  const canRetry = method === "GET" || path === "/api/rsvp/config";
+  const attempts = canRetry ? 2 : 1;
 
-    let envelope: unknown;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (signal?.aborted) return { ok: false, kind: "network" };
+
     try {
-      envelope = await response.json();
+      const controller = new AbortController();
+      const abortFromCaller = () => controller.abort();
+      signal?.addEventListener("abort", abortFromCaller, { once: true });
+
+      const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      let response: Response;
+      try {
+        response = await fetch(path, {
+          method,
+          headers: body === undefined ? {} : { "Content-Type": "application/json" },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          // Same-origin only: sends no cookie cross-site, but lets a protected Vercel preview recognise a signed-in
+          // team member. The app sets no cookies of its own, and the API never reads any.
+          credentials: "same-origin",
+          cache: "no-store",
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+        signal?.removeEventListener("abort", abortFromCaller);
+      }
+
+      let envelope: unknown;
+      try {
+        envelope = await response.json();
+      } catch {
+        if (canRetry && attempt + 1 < attempts) continue;
+        return { ok: false, kind: "network" };
+      }
+      if (!isRecord(envelope)) {
+        if (canRetry && attempt + 1 < attempts) continue;
+        return { ok: false, kind: "network" };
+      }
+
+      if (response.ok) {
+        const data = parse(envelope.data);
+        if (data === undefined) {
+          if (canRetry && attempt + 1 < attempts) continue;
+          return { ok: false, kind: "network" };
+        }
+        return { ok: true, data };
+      }
+
+      if (canRetry && response.status >= 500 && attempt + 1 < attempts) continue;
+
+      const error = envelope.error;
+      if (!isRecord(error) || typeof error.code !== "string") return { ok: false, kind: "network" };
+      const fields = Array.isArray(error.fields)
+        ? error.fields.filter((field): field is string => typeof field === "string")
+        : [];
+      return { ok: false, kind: "api", status: response.status, code: error.code, fields };
     } catch {
+      if (signal?.aborted) return { ok: false, kind: "network" };
+      if (canRetry && attempt + 1 < attempts) continue;
       return { ok: false, kind: "network" };
     }
-    if (!isRecord(envelope)) return { ok: false, kind: "network" };
-
-    if (response.ok) {
-      const data = parse(envelope.data);
-      return data === undefined ? { ok: false, kind: "network" } : { ok: true, data };
-    }
-
-    const error = envelope.error;
-    if (!isRecord(error) || typeof error.code !== "string") return { ok: false, kind: "network" };
-    const fields = Array.isArray(error.fields) ? error.fields.filter((f): f is string => typeof f === "string") : [];
-    return { ok: false, kind: "api", status: response.status, code: error.code, fields };
-  } catch {
-    return { ok: false, kind: "network" };
   }
+
+  return { ok: false, kind: "network" };
 }
