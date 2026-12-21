@@ -24,7 +24,7 @@ export const EVENT = {
 
 // TODO(owner): placeholder until the family confirms the RSVP deadline.
 // RSVPs stay open through the end of this day in venue time.
-export const RSVP_DEADLINE = "2026-12-20T23:59:59+08:00";
+export const RSVP_DEADLINE = "2026-12-24T23:59:59+08:00";
 
 export function isRsvpOpen(now: Date): boolean {
   return now.getTime() <= Date.parse(RSVP_DEADLINE);
