@@ -178,7 +178,7 @@ export const strings: Record<Lang, Strings> = {
       "RSVP anda belum dihantar. Sila semak sambungan anda dan cuba lagi. Maklumat anda masih ada.",
     closedTitle: "RSVP telah ditutup.",
     closedBody:
-      "Jika anda perlu membuat perubahan, sila hubungi Izyan atau Adam.",
+      "Jika anda masih ingin menyertai majlis ini atau perlu membuat pembetulan pada RSVP anda, sila hubungi Izyan, Adam, atau ibu bapa kami masing-masing.",
     successTitle: "Terima kasih",
     successAttending:
       "Di atas keberangkatan Pengiran / kehadiran Pehin / Dato / Datin / Awang / Dayang / Tuan / Puan / Encik / Cik / ke Majlis tersebut, terlebih dahulu abis peramba / kaola / kami sekeluarga menjunjung kasih dan mengucapkan setinggi-tinggi penghargaan dan ribuan terima kasih.",
@@ -260,7 +260,7 @@ export const strings: Record<Lang, Strings> = {
     countdownMinutes: "Minit",
     countdownSeconds: "Saat",
     countdownToday: "Hari ini hari bahagia kami.",
-    countdownAfter: "Terima kasih kerana meraikan hari bahagia kami.",
+    countdownAfter: "#IZaboutDAMtime",
     heroScroll: "Lihat butiran",
     locationHeading: "Lokasi",
     prayerHeading: "Doa Pengantin",
@@ -321,7 +321,8 @@ export const strings: Record<Lang, Strings> = {
     errorFailed:
       "Your RSVP has not been sent. Please check your connection and try again. Your details are still here.",
     closedTitle: "RSVP is now closed.",
-    closedBody: "If you need to make a change, please contact Izyan or Adam.",
+    closedBody:
+      "If you still want to join the event or need to make amendements to your RSVP, please contact Izyan, Adam, or our respective parents.",
     successTitle: "Thank you",
     successAttending:
       "For the gracious presence of Pengiran / attendance of Pehin / Dato / Datin / Awang / Dayang / Mr. / Mrs. / Ms. / at the aforementioned ceremony, we and our family would like to express our deepest gratitude and highest appreciation in advance.",
@@ -403,7 +404,7 @@ export const strings: Record<Lang, Strings> = {
     countdownMinutes: "Minutes",
     countdownSeconds: "Seconds",
     countdownToday: "Today is our special day.",
-    countdownAfter: "Thank you for celebrating our special day with us.",
+    countdownAfter: "IZAboutDAMTime",
     heroScroll: "View details",
     locationHeading: "Location",
     prayerHeading: "Prayer for the Newlyweds",
